@@ -63,6 +63,7 @@ class Reports extends Component
         $monthOrderValues = $monthOrders->pluck('total')->map(fn ($v) => (int) $v)->toArray();
 
         $topBooks = OrderItem::select('book_id', DB::raw('SUM(qty) as total_qty'), DB::raw('COALESCE(SUM(subtotal), 0) as total_revenue'))
+            ->where('item_type', 'book')
             ->with('book:id,title,slug,cover_image')
             ->groupBy('book_id')
             ->orderBy('total_qty', 'desc')

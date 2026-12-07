@@ -25,7 +25,6 @@ class HomeController extends Controller
         $newArrivals = Book::with('author', 'categories')->where('status', 'published')->where('new_arrival', true)->latest()->take(8)->get();
         $latestBlogs = Blog::where('status', 'published')->latest()->take(6)->get();
         $authors = Author::where('status', 'active')
-            ->whereNotIn('slug', ['mrs-elza-stokes', 'nicholaus-robel'])
             ->whereHas('books', fn ($q) => $q->where('status', 'published'))
             ->withCount(['books' => fn ($q) => $q->where('status', 'published')])
             ->orderByDesc('books_count')

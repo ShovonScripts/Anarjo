@@ -29,7 +29,7 @@
                 <table class="w-full">
                     <thead class="bg-neutral-100">
                         <tr>
-                            <th class="px-6 py-2.5 text-left text-xs font-semibold uppercase tracking-wider">Book</th>
+                            <th class="px-6 py-2.5 text-left text-xs font-semibold uppercase tracking-wider">Item</th>
                             <th class="px-6 py-2.5 text-right text-xs font-semibold uppercase tracking-wider">Price</th>
                             <th class="px-6 py-2.5 text-right text-xs font-semibold uppercase tracking-wider">Qty</th>
                             <th class="px-6 py-2.5 text-right text-xs font-semibold uppercase tracking-wider">Subtotal</th>
@@ -38,7 +38,12 @@
                     <tbody class="divide-y divide-neutral-200">
                         @foreach($order->items as $item)
                             <tr class="hover:bg-neutral-50 transition-colors">
-                                <td class="px-6 py-3 text-sm font-medium">{{ $item->book?->title ?? 'Deleted Book' }}</td>
+                                <td class="px-6 py-3 text-sm font-medium">
+                                    {{ $item->product?->title ?? 'Deleted Item' }}
+                                    @if($item->item_type === 'stationery')
+                                        <span class="text-xs text-neutral-400">(Stationery)</span>
+                                    @endif
+                                </td>
                                 <td class="px-6 py-3 text-sm text-right">৳{{ number_format($item->price) }}</td>
                                 <td class="px-6 py-3 text-sm text-right">{{ $item->qty }}</td>
                                 <td class="px-6 py-3 text-sm text-right font-semibold">৳{{ number_format($item->subtotal) }}</td>
@@ -79,7 +84,10 @@
                     <div class="flex justify-between"><span class="text-neutral-500">Customer</span><span>{{ $order->user?->name ?? 'Guest' }}</span></div>
                     <div class="flex justify-between"><span class="text-neutral-500">Email</span><span class="text-xs">{{ $order->user?->email ?? '—' }}</span></div>
                     <div class="flex justify-between"><span class="text-neutral-500">Phone</span><span>{{ $order->address?->phone ?? '—' }}</span></div>
-                    <div class="flex justify-between"><span class="text-neutral-500">Payment</span><span class="uppercase text-xs font-semibold">{{ $order->payment_method ?? '—' }}</span></div>
+                    <div class="flex justify-between"><span class="text-neutral-500">Payment</span><span class="uppercase text-xs font-semibold">{{ $order->payment_method === 'bkash' ? 'Manual bKash' : ($order->payment_method ?? '—') }}</span></div>
+                    @if($order->payment_id)
+                        <div class="flex justify-between"><span class="text-neutral-500">TrxID</span><span class="font-mono text-xs font-semibold">{{ $order->payment_id }}</span></div>
+                    @endif
                     @if($order->coupon)
                         <div class="flex justify-between"><span class="text-neutral-500">Coupon</span><span class="font-mono text-xs">{{ $order->coupon->code }}</span></div>
                     @endif

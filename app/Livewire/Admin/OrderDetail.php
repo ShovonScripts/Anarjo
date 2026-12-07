@@ -43,7 +43,7 @@ class OrderDetail extends Component
 
     public function render()
     {
-        $this->order->load(['user', 'items.book', 'address', 'coupon']);
+        $this->order->load(['user', 'items.book', 'items.stationery', 'address', 'coupon']);
 
         return view('livewire.admin.order-detail', ['order' => $this->order])
             ->layout('layouts.admin');

@@ -12,7 +12,7 @@ class InvoiceService
 {
     public function generatePdf(Order $order): Mpdf
     {
-        $order->load(['user', 'items.book', 'address', 'coupon']);
+        $order->load(['user', 'items.book', 'items.stationery', 'address', 'coupon']);
 
         $fontPath = resource_path('fonts');
 

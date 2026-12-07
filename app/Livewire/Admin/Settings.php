@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Livewire\Concerns\UploadsMedia;
 use App\Services\SettingsService;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -11,6 +12,7 @@ class Settings extends Component
 {
     use UploadsMedia, WithFileUploads;
 
+    #[Url]
     public string $tab = 'general';
 
     public string $site_name = '';
@@ -63,15 +65,15 @@ class Settings extends Component
 
     public string $mail_from_name = '';
 
-    public bool $payment_bkash_sandbox = true;
-
-    public bool $payment_sslcommerz_sandbox = true;
-
     public bool $pm_cod = true;
 
     public bool $pm_bkash = true;
 
-    public bool $pm_sslcommerz = true;
+    public string $bkash_number = '';
+
+    public string $bkash_account_type = 'Personal';
+
+    public string $bkash_instructions = '';
 
     public string $shipping_flat_rate_inside = '';
 
@@ -97,10 +99,8 @@ class Settings extends Component
             'social_facebook', 'social_twitter', 'social_instagram', 'social_linkedin', 'social_youtube',
             'mail_driver', 'mail_host', 'mail_port', 'mail_encryption',
             'mail_from_address', 'mail_from_name',
-            'payment_bkash_sandbox', 'payment_sslcommerz_sandbox',
-            'pm_cod', 'pm_bkash', 'pm_sslcommerz',
-            'payment_bkash_app_key', 'payment_bkash_app_secret', 'payment_bkash_username', 'payment_bkash_password',
-            'payment_sslcommerz_store_id', 'payment_sslcommerz_store_passwd',
+            'pm_cod', 'pm_bkash',
+            'bkash_number', 'bkash_account_type', 'bkash_instructions',
             'shipping_flat_rate_inside', 'shipping_flat_rate_outside', 'shipping_free_threshold',
             'stationery_enabled',
 
@@ -109,8 +109,10 @@ class Settings extends Component
         foreach ($keys as $key) {
             $value = $this->settings->get($key);
             if (property_exists($this, $key)) {
-                if (in_array($key, ['payment_sslcommerz_sandbox', 'payment_bkash_sandbox', 'pm_cod', 'pm_bkash', 'pm_sslcommerz', 'stationery_enabled'])) {
-                    $this->$key = $value === '1' || $value === true;
+                if (in_array($key, ['pm_cod', 'pm_bkash', 'stationery_enabled'])) {
+                    $this->$key = $value === null ? true : ($value === '1' || $value === true);
+                } elseif ($key === 'bkash_account_type') {
+                    $this->$key = $value ?: 'Personal';
                 } else {
                     $this->$key = $value ?? '';
                 }
@@ -143,12 +145,18 @@ class Settings extends Component
 
             if ($this->header_logo && is_object($this->header_logo)) {
                 $data['header_logo'] = $this->storeMedia($this->header_logo, 'settings');
+                $this->header_logo_path = $data['header_logo'];
+                $this->header_logo = null;
             }
             if ($this->footer_logo && is_object($this->footer_logo)) {
                 $data['footer_logo'] = $this->storeMedia($this->footer_logo, 'settings');
+                $this->footer_logo_path = $data['footer_logo'];
+                $this->footer_logo = null;
             }
             if ($this->favicon && is_object($this->favicon)) {
                 $data['favicon'] = $this->storeMedia($this->favicon, 'settings');
+                $this->favicon_path = $data['favicon'];
+                $this->favicon = null;
             }
         } elseif ($this->tab === 'contact') {
             $data = [
@@ -173,12 +181,22 @@ class Settings extends Component
                 'mail_from_name' => $this->mail_from_name,
             ];
         } elseif ($this->tab === 'payment') {
+            $this->bkash_number = preg_replace('/[\s-]+/', '', trim($this->bkash_number));
+
+            $this->validate([
+                'bkash_number' => [$this->pm_bkash ? 'required' : 'nullable', 'string', 'max:25'],
+                'bkash_account_type' => 'required|in:Personal,Merchant,Agent',
+                'bkash_instructions' => 'nullable|string|max:1000',
+            ], [
+                'bkash_number.required' => 'Please enter your store bKash number when Manual bKash is enabled.',
+            ]);
+
             $data = [
-                'payment_bkash_sandbox' => $this->payment_bkash_sandbox ? '1' : '0',
-                'payment_sslcommerz_sandbox' => $this->payment_sslcommerz_sandbox ? '1' : '0',
                 'pm_cod' => $this->pm_cod ? '1' : '0',
                 'pm_bkash' => $this->pm_bkash ? '1' : '0',
-                'pm_sslcommerz' => $this->pm_sslcommerz ? '1' : '0',
+                'bkash_number' => $this->bkash_number,
+                'bkash_account_type' => $this->bkash_account_type ?: 'Personal',
+                'bkash_instructions' => trim($this->bkash_instructions),
             ];
         } elseif ($this->tab === 'shipping') {
             $data = [

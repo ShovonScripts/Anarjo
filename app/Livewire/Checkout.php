@@ -37,6 +37,10 @@ class Checkout extends Component
 
     public string $payment_method = 'cod';
 
+    public string $bkash_sender_number = '';
+
+    public string $bkash_trx_id = '';
+
     public string $coupon_code = '';
 
     public ?Coupon $appliedCoupon = null;
@@ -56,12 +60,15 @@ class Checkout extends Component
 
     protected function rules(): array
     {
-        $methods = ['cod'];
+        $methods = [];
+        if (setting('pm_cod', '1') === '1') {
+            $methods[] = 'cod';
+        }
         if (setting('pm_bkash', '1') === '1') {
             $methods[] = 'bkash';
         }
-        if (setting('pm_sslcommerz', '1') === '1') {
-            $methods[] = 'sslcommerz';
+        if (empty($methods)) {
+            $methods = ['cod'];
         }
 
         $rules = [
@@ -74,6 +81,11 @@ class Checkout extends Component
             'payment_method' => 'required|in:'.implode(',', $methods),
             'notes' => 'nullable|string|max:500',
         ];
+
+        if ($this->payment_method === 'bkash') {
+            $rules['bkash_sender_number'] = 'required|string|max:20';
+            $rules['bkash_trx_id'] = 'required|string|max:100';
+        }
 
         if (! auth()->check()) {
             $rules['email'] = 'required|email|max:255';
@@ -90,6 +102,9 @@ class Checkout extends Component
             return;
         }
 
+        $enabledMethods = $this->getEnabledPaymentMethods();
+        $this->payment_method = $enabledMethods[0]['id'] ?? 'cod';
+
         if (auth()->check()) {
             $this->savedAddresses = Address::where('user_id', auth()->id())->latest()->get()->toArray();
 
@@ -100,12 +115,22 @@ class Checkout extends Component
                 $this->district = $address->district;
                 $this->area = $address->area;
                 $this->address = $address->address;
-                $this->postal_code = $address->postal_code;
+                $this->postal_code = $address->postal_code ?? '';
                 $this->selected_address_id = $address->id;
             } else {
                 $this->name = auth()->user()->name;
                 $this->phone = auth()->user()->phone ?? '';
             }
+        }
+    }
+
+    public function updatedSelectedAddressId($value): void
+    {
+        $addressId = (int) $value;
+        if ($addressId === 0) {
+            $this->useNewAddress();
+        } else {
+            $this->selectAddress($addressId);
         }
     }
 
@@ -118,7 +143,7 @@ class Checkout extends Component
             $this->district = $address['district'];
             $this->area = $address['area'];
             $this->address = $address['address'];
-            $this->postal_code = $address['postal_code'];
+            $this->postal_code = $address['postal_code'] ?? '';
             $this->selected_address_id = $addressId;
         }
     }
@@ -255,6 +280,12 @@ class Checkout extends Component
                 'postal_code' => $this->postal_code,
             ]);
 
+            $orderNotes = trim($this->notes);
+            if ($this->payment_method === 'bkash') {
+                $bkashNote = 'bKash Sender: '.trim($this->bkash_sender_number);
+                $orderNotes = $orderNotes !== '' ? $bkashNote."\n".$orderNotes : $bkashNote;
+            }
+
             $order = Order::create([
                 'user_id' => auth()->id(),
                 'guest_email' => auth()->check() ? null : $this->email,
@@ -264,11 +295,12 @@ class Checkout extends Component
                 'discount' => $discount,
                 'total' => $total,
                 'payment_method' => $this->payment_method,
+                'payment_id' => $this->payment_method === 'bkash' ? strtoupper(trim($this->bkash_trx_id)) : null,
                 'payment_status' => PaymentStatus::Pending->value,
                 'delivery_status' => DeliveryStatus::Pending->value,
                 'coupon_id' => $this->appliedCoupon?->id,
                 'address_id' => $address->id,
-                'notes' => $this->notes,
+                'notes' => $orderNotes,
             ]);
 
             foreach ($lines as $line) {
@@ -297,13 +329,8 @@ class Checkout extends Component
         ProcessOrderJob::dispatch($order);
         SendOrderConfirmationJob::dispatch($order);
 
-        if ($this->payment_method === 'cod') {
-            session()->flash('order_success', $order->id);
-            $this->redirect($order->confirmationUrl(), navigate: true);
-        } else {
-            session()->flash('order_id', $order->id);
-            $this->redirect($order->paymentUrl(), navigate: true);
-        }
+        session()->flash('order_success', $order->id);
+        $this->redirect($order->confirmationUrl(), navigate: true);
     }
 
     private function validateCartLines(): array
@@ -311,7 +338,15 @@ class Checkout extends Component
         $lines = [];
 
         foreach ($this->cartService->get() as $item) {
-            $model = ($item['type'] ?? 'book') === 'stationery' ? Stationery::class : Book::class;
+            $isStationery = ($item['type'] ?? 'book') === 'stationery';
+
+            if ($isStationery && ! stationeryEnabled()) {
+                throw ValidationException::withMessages([
+                    'cart' => 'Stationery items are currently unavailable for purchase.',
+                ]);
+            }
+
+            $model = $isStationery ? Stationery::class : Book::class;
 
             $product = $model::lockForUpdate()->find($item['id'] ?? 0);
 
@@ -365,28 +400,32 @@ class Checkout extends Component
 
     public function getEnabledPaymentMethods(): array
     {
-        $methods = [
-            [
+        $methods = [];
+
+        if (setting('pm_cod', '1') === '1') {
+            $methods[] = [
                 'id' => 'cod',
                 'label' => 'Cash on Delivery',
-                'description' => 'Pay when your order arrives',
+                'description' => 'Pay in cash when your order arrives',
                 'icon' => 'cash',
-            ],
-        ];
+            ];
+        }
+
         if (setting('pm_bkash', '1') === '1') {
             $methods[] = [
                 'id' => 'bkash',
-                'label' => 'bKash',
-                'description' => 'Pay securely via bKash',
+                'label' => 'bKash (Manual Payment / ম্যানুয়াল বিকাশ)',
+                'description' => 'Send money via bKash & enter TrxID · বিকাশে টাকা পাঠিয়ে TrxID দিন',
                 'icon' => 'bkash',
             ];
         }
-        if (setting('pm_sslcommerz', '1') === '1') {
+
+        if (empty($methods)) {
             $methods[] = [
-                'id' => 'sslcommerz',
-                'label' => 'Card / Online Banking',
-                'description' => 'Visa, Mastercard, Nagad & more',
-                'icon' => 'card',
+                'id' => 'cod',
+                'label' => 'Cash on Delivery',
+                'description' => 'Pay in cash when your order arrives',
+                'icon' => 'cash',
             ];
         }
 

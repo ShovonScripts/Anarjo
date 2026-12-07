@@ -1,3 +1,18 @@
+@php
+    $navBrands = collect();
+    $navBlogCategories = collect();
+    try {
+        if (stationeryEnabled()) {
+            $navBrands = \App\Models\Brand::where('status', 'active')->take(6)->get();
+        }
+        $navBlogCategories = \App\Models\BlogCategory::withCount(['blogs' => fn ($q) => $q->where('status', 'published')])
+            ->get()
+            ->filter(fn ($cat) => $cat->blogs_count > 0)
+            ->take(6);
+    } catch (\Throwable) {
+        // Ignore if database tables are not yet migrated
+    }
+@endphp
 <div x-data="{ mobileMenu: false, dropdowns: { books: false, stationery: false, blog: false, more: false } }">
     <div class="fixed top-0 left-0 right-0 z-40">
         {{-- Top Bar --}}
@@ -102,11 +117,12 @@
                                 <hr class="my-2 border-neutral-200">
                                 <a href="{{ route('stationeries.index') }}?sort=low-high" class="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900">Price: Low to High</a>
                                 <a href="{{ route('stationeries.index') }}?sort=high-low" class="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900">Price: High to Low</a>
-                                <hr class="my-2 border-neutral-200">
-                                <a href="{{ route('stationeries.brand', 'matador') }}" class="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900">Matador</a>
-                                <a href="{{ route('stationeries.brand', 'mango') }}" class="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900">Mango</a>
-                                <a href="{{ route('stationeries.brand', 'deli') }}" class="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900">Deli</a>
-                                <a href="{{ route('stationeries.brand', 'signature') }}" class="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900">Signature</a>
+                                @if ($navBrands->isNotEmpty())
+                                    <hr class="my-2 border-neutral-200">
+                                    @foreach ($navBrands as $navBrand)
+                                        <a href="{{ route('stationeries.brand', $navBrand->slug) }}" class="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900">{{ $navBrand->name }}</a>
+                                    @endforeach
+                                @endif
                                 <hr class="my-2 border-neutral-200">
                                 <a href="{{ route('stationeries.index') }}" class="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900">All Brands</a>
                             </div>
@@ -139,15 +155,13 @@
                                 @mouseleave="closeDropdown('blog')"
                                 style="display: none;"
                             >
-                                <a href="{{ route('blog.index') }}" class="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900 {{ request()->routeIs('blog.index') ? 'bg-neutral-50 text-neutral-900 font-medium' : '' }}">All Posts</a>
-                                <hr class="my-2 border-neutral-200">
-                                <a href="{{ route('blog.index') }}?category=book-reviews" class="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900">Book Reviews</a>
-                                <a href="{{ route('blog.index') }}?category=author-interviews" class="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900">Author Interviews</a>
-                                <a href="{{ route('blog.index') }}?category=literary-news" class="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900">Literary News</a>
-                                <a href="{{ route('blog.index') }}?category=reading-tips" class="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900">Reading Tips</a>
-                                <hr class="my-2 border-neutral-200">
-                                <a href="{{ route('blog.index') }}?category=all" class="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900">All Categories</a>
-                                <a href="{{ route('blog.index') }}?tag=all" class="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900">All Tags</a>
+                                <a href="{{ route('blog.index') }}" class="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900 {{ request()->routeIs('blog.index') && !request('category') ? 'bg-neutral-50 text-neutral-900 font-medium' : '' }}">All Posts</a>
+                                @if ($navBlogCategories->isNotEmpty())
+                                    <hr class="my-2 border-neutral-200">
+                                    @foreach ($navBlogCategories as $navBlogCat)
+                                        <a href="{{ route('blog.index', ['category' => $navBlogCat->slug]) }}" class="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900">{{ $navBlogCat->name }}</a>
+                                    @endforeach
+                                @endif
                             </div>
                         </div>
 
@@ -206,7 +220,7 @@
                         @auth
                             <div x-data="{ open: false }" class="relative">
                                 <button @click="open = !open" @click.outside="open = false" class="flex items-center gap-2 text-sm font-medium text-neutral-700 hover:text-neutral-900 transition-colors">
-                                    <span class="w-7 h-7 bg-neutral-200 flex items-center justify-center text-xs font-bold">{{ substr(auth()->user()->name, 0, 1) }}</span>
+                                    <span class="w-7 h-7 bg-neutral-200 flex items-center justify-center text-xs font-bold">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>
                                     <span class="hidden sm:inline">{{ auth()->user()->name }}</span>
                                     <x-icon name="chevron-down" class="w-4 h-4" x-bind:class="{ 'rotate-180': open }" />
                                 </button>
@@ -308,11 +322,12 @@
                     <div x-show="open" x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" class="pl-8 space-y-1 border-l border-neutral-200 ml-2 pt-2">
                         <a href="{{ route('stationeries.index') }}" class="block px-3 py-2 text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 rounded transition-colors">All Stationery</a>
                         <a href="{{ route('stationeries.index') }}?sort=newest" class="block px-3 py-2 text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 rounded transition-colors">New Arrivals</a>
-                        <hr class="my-2 border-neutral-200">
-                        <a href="{{ route('stationeries.brand', 'matador') }}" class="block px-3 py-2 text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 rounded transition-colors">Matador</a>
-                        <a href="{{ route('stationeries.brand', 'mango') }}" class="block px-3 py-2 text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 rounded transition-colors">Mango</a>
-                        <a href="{{ route('stationeries.brand', 'deli') }}" class="block px-3 py-2 text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 rounded transition-colors">Deli</a>
-                        <a href="{{ route('stationeries.brand', 'signature') }}" class="block px-3 py-2 text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 rounded transition-colors">Signature</a>
+                        @if ($navBrands->isNotEmpty())
+                            <hr class="my-2 border-neutral-200">
+                            @foreach ($navBrands as $navBrand)
+                                <a href="{{ route('stationeries.brand', $navBrand->slug) }}" class="block px-3 py-2 text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 rounded transition-colors">{{ $navBrand->name }}</a>
+                            @endforeach
+                        @endif
                         <hr class="my-2 border-neutral-200">
                         <a href="{{ route('stationeries.index') }}" class="block px-3 py-2 text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 rounded transition-colors">All Brands</a>
                     </div>
@@ -330,14 +345,12 @@
                     </button>
                     <div x-show="open" x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" class="pl-8 space-y-1 border-l border-neutral-200 ml-2 pt-2">
                         <a href="{{ route('blog.index') }}" class="block px-3 py-2 text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 rounded transition-colors">All Posts</a>
-                        <hr class="my-2 border-neutral-200">
-                        <a href="{{ route('blog.index') }}?category=book-reviews" class="block px-3 py-2 text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 rounded transition-colors">Book Reviews</a>
-                        <a href="{{ route('blog.index') }}?category=author-interviews" class="block px-3 py-2 text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 rounded transition-colors">Author Interviews</a>
-                        <a href="{{ route('blog.index') }}?category=literary-news" class="block px-3 py-2 text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 rounded transition-colors">Literary News</a>
-                        <a href="{{ route('blog.index') }}?category=reading-tips" class="block px-3 py-2 text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 rounded transition-colors">Reading Tips</a>
-                        <hr class="my-2 border-neutral-200">
-                        <a href="{{ route('blog.index') }}?category=all" class="block px-3 py-2 text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 rounded transition-colors">All Categories</a>
-                        <a href="{{ route('blog.index') }}?tag=all" class="block px-3 py-2 text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 rounded transition-colors">All Tags</a>
+                        @if ($navBlogCategories->isNotEmpty())
+                            <hr class="my-2 border-neutral-200">
+                            @foreach ($navBlogCategories as $navBlogCat)
+                                <a href="{{ route('blog.index', ['category' => $navBlogCat->slug]) }}" class="block px-3 py-2 text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 rounded transition-colors">{{ $navBlogCat->name }}</a>
+                            @endforeach
+                        @endif
                     </div>
                 </div>
 

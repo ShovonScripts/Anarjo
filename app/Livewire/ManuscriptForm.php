@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Livewire\Concerns\UploadsMedia;
 use App\Models\Manuscript;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -39,7 +40,16 @@ class ManuscriptForm extends Component
 
     public function submit()
     {
+        $rateLimitKey = 'manuscript:'.request()->ip();
+        if (RateLimiter::tooManyAttempts($rateLimitKey, 5)) {
+            $this->addError('author_name', 'Too many submissions. Please try again later.');
+
+            return;
+        }
+
         $this->validate();
+
+        RateLimiter::hit($rateLimitKey, 3600);
 
         $data = [
             'author_name' => $this->author_name,
@@ -60,6 +70,6 @@ class ManuscriptForm extends Component
 
     public function render()
     {
-        return view('livewire.manuscript-form');
+        return view('livewire.manuscript-form')->layout('layouts.frontend');
     }
 }

@@ -45,7 +45,7 @@ class Order extends Model
             $model = $item->item_type === 'stationery' ? Stationery::class : Book::class;
             $product = $model::find($item->book_id);
 
-            if (! $product || $product->pre_order) {
+            if (! $product || ($product->pre_order ?? false)) {
                 continue;
             }
 
@@ -62,15 +62,6 @@ class Order extends Model
         }
 
         return route('order.confirmation', ['order' => $this, 'token' => $this->confirmation_token]);
-    }
-
-    public function paymentUrl(): string
-    {
-        if ($this->user_id) {
-            return route('payment.process', $this);
-        }
-
-        return route('payment.process', ['order' => $this, 'token' => $this->confirmation_token]);
     }
 
     public function user(): BelongsTo

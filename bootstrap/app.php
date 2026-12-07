@@ -36,14 +36,6 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => AdminMiddleware::class,
             'stationery.enabled' => CheckStationeryEnabled::class,
         ]);
-
-        $middleware->validateCsrfTokens(except: [
-            '/payment/sslcommerz/success',
-            '/payment/sslcommerz/cancel',
-            '/payment/sslcommerz/fail',
-            '/payment/sslcommerz/ipn',
-            '/payment/bkash/callback',
-        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

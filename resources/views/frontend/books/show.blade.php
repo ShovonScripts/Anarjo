@@ -172,7 +172,7 @@
                 <div class="bg-white border border-neutral-200 p-3 flex flex-col items-center text-center gap-1.5 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
                     <svg class="w-5 h-5 text-neutral-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                     <span class="font-bold text-neutral-900">Cash on Delivery</span>
-                    <span class="text-[10px] text-neutral-400">bKash &amp; Cards Supported</span>
+                    <span class="text-[10px] text-neutral-400">COD &amp; Manual bKash</span>
                 </div>
                 <div class="bg-white border border-neutral-200 p-3 flex flex-col items-center text-center gap-1.5 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
                     <svg class="w-5 h-5 text-neutral-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
@@ -260,7 +260,7 @@
                         <img src="{{ asset('storage/' . $book->author->photo) }}" alt="{{ $book->author->name }}" class="w-16 h-16 rounded-full object-cover border-2 border-white/20 flex-shrink-0">
                     @else
                         <div class="w-16 h-16 rounded-full bg-neutral-800 border-2 border-white/20 flex items-center justify-center font-bold text-lg text-neutral-300 flex-shrink-0">
-                            {{ substr($book->author->name, 0, 1) }}
+                            {{ mb_substr($book->author->name, 0, 1) }}
                         </div>
                     @endif
                     <div class="flex-1 text-center sm:text-left">

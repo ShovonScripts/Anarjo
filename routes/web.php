@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Frontend\AboutController;
 use App\Http\Controllers\Frontend\AuthorController;
-use App\Http\Controllers\Frontend\BkashController;
 use App\Http\Controllers\Frontend\BlogController;
 use App\Http\Controllers\Frontend\BookController;
 use App\Http\Controllers\Frontend\BookFairController;
@@ -11,10 +10,8 @@ use App\Http\Controllers\Frontend\EventController;
 use App\Http\Controllers\Frontend\HomeController;
 use App\Http\Controllers\Frontend\NewsletterController;
 use App\Http\Controllers\Frontend\OrderController;
-use App\Http\Controllers\Frontend\PaymentController;
 use App\Http\Controllers\Frontend\SearchController;
 use App\Http\Controllers\Frontend\SitemapController;
-use App\Http\Controllers\Frontend\SslCommerzController;
 use App\Http\Controllers\Frontend\StationeryController;
 use App\Livewire\Cart;
 use App\Livewire\Checkout;
@@ -79,18 +76,6 @@ Route::get('/order/{order}/confirmation', [OrderController::class, 'confirmation
 // Invoice routes are public — guest orders are protected via confirmation_token query param
 Route::get('/order/{order}/invoice', [OrderController::class, 'invoice'])->name('order.invoice');
 Route::get('/order/{order}/invoice/preview', [OrderController::class, 'invoicePreview'])->name('order.invoice.preview');
-
-// Payment processing & initiation (protected via OrderPolicy with guest token support)
-Route::get('/order/{order}/payment', [PaymentController::class, 'process'])->name('payment.process');
-Route::post('/payment/sslcommerz/initiate/{order}', [SslCommerzController::class, 'initiate'])->name('payment.sslcommerz.initiate');
-Route::post('/payment/bkash/initiate/{order}', [BkashController::class, 'initiate'])->name('payment.bkash.initiate');
-Route::match(['GET', 'POST'], '/payment/bkash/callback', [BkashController::class, 'callback'])->name('payment.bkash.callback');
-
-// SSLCommerz callbacks (SSLCommerz submits via HTTP POST on browser redirect & IPN)
-Route::match(['GET', 'POST'], '/payment/sslcommerz/success', [SslCommerzController::class, 'success'])->name('payment.sslcommerz.success');
-Route::match(['GET', 'POST'], '/payment/sslcommerz/cancel', [SslCommerzController::class, 'cancel'])->name('payment.sslcommerz.cancel');
-Route::match(['GET', 'POST'], '/payment/sslcommerz/fail', [SslCommerzController::class, 'fail'])->name('payment.sslcommerz.fail');
-Route::match(['GET', 'POST'], '/payment/sslcommerz/ipn', [SslCommerzController::class, 'ipn'])->name('payment.sslcommerz.ipn');
 
 Route::middleware('auth')->group(function () {
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');

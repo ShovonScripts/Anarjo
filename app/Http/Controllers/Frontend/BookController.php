@@ -14,10 +14,19 @@ class BookController extends Controller
     public function index(): View
     {
         $search = request('search');
+        $categorySlug = request('category');
         $sort = request('sort', 'most-visited');
+        $category = null;
 
         $books = Book::with('author', 'categories')
             ->where('status', 'published');
+
+        if ($categorySlug && $categorySlug !== 'all') {
+            $category = Category::where('slug', $categorySlug)->first();
+            if ($category) {
+                $books->whereHas('categories', fn ($q) => $q->where('categories.id', $category->id));
+            }
+        }
 
         if ($search) {
             $books->search($search);
@@ -28,9 +37,9 @@ class BookController extends Controller
         $categories = Category::withCount('books')->get();
         $authors = Author::where('status', 'active')->withCount('books')->whereHas('books')->orderBy('books_count', 'desc')->get();
 
-        $books = $books->paginate(12);
+        $books = $books->paginate(12)->withQueryString();
 
-        return view('frontend.books.index', compact('books', 'categories', 'authors', 'sort'));
+        return view('frontend.books.index', compact('books', 'categories', 'category', 'authors', 'sort'));
     }
 
     public function show($slug): View

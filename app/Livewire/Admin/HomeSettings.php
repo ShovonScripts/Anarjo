@@ -38,7 +38,7 @@ class HomeSettings extends Component
 
     public function mount(): void
     {
-        $this->home_section_title = $this->settings->get('home_section_title', 'আনারজো পাবলিকেশনস');
+        $this->home_section_title = $this->settings->get('home_section_title', 'অনার্য পাবলিকেশন্স লি.');
         $this->home_about_bangla = $this->settings->get('home_about_bangla', '');
         $this->home_about_image_path = $this->settings->get('home_about_image', '');
 
@@ -54,6 +54,14 @@ class HomeSettings extends Component
 
     public function save(): void
     {
+        $this->validate([
+            'home_section_title' => 'nullable|string|max:255',
+            'home_about_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
+            'boxes.*.title' => 'nullable|string|max:255',
+            'boxes.*.link' => 'nullable|string|max:255',
+            'boxes.*.image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
+        ]);
+
         $data = [
             'home_section_title' => $this->home_section_title,
             'home_about_bangla' => Purifier::clean($this->home_about_bangla),

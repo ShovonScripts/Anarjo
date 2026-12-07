@@ -42,8 +42,7 @@
                         <div class="bg-neutral-50 border border-neutral-200 p-4 rounded-none">
                             <label class="block text-xs font-semibold uppercase tracking-widest mb-2">Saved Addresses</label>
                             <div class="flex items-center gap-4">
-                                <select wire:model="selected_address_id" class="flex-1 input-field appearance-none bg-white"
-                                    wire:change="selectAddress({{ $wire.entangle('selected_address_id').value }})">
+                                <select wire:model.live="selected_address_id" class="flex-1 input-field appearance-none bg-white">
                                     <option value="0">-- Select a saved address --</option>
                                     @foreach($savedAddresses as $addr)
                                         <option value="{{ $addr['id'] }}">
@@ -117,22 +116,137 @@
                         <div class="space-y-3">
                             @foreach($paymentMethods as $pm)
                                 <label class="border {{ $payment_method === $pm['id'] ? 'border-black bg-neutral-50' : 'border-neutral-200' }} p-4 flex items-center gap-4 cursor-pointer hover:border-black transition-all duration-200 group">
-                                    <input type="radio" wire:model="payment_method" value="{{ $pm['id'] }}" class="text-black focus:ring-black w-4 h-4">
+                                    <input type="radio" wire:model.live="payment_method" value="{{ $pm['id'] }}" class="text-black focus:ring-black w-4 h-4">
                                     <div class="flex-1">
                                         <span class="text-sm font-semibold">{{ $pm['label'] }}</span>
                                         <p class="text-xs text-neutral-500 mt-0.5">{{ $pm['description'] }}</p>
                                     </div>
                                     @if($pm['icon'] === 'cash')
                                         <svg class="w-6 h-6 text-neutral-400 group-hover:text-black transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                                    @elseif($pm['icon'] === 'bkash')
-                                        <svg class="w-6 h-6 text-neutral-400 group-hover:text-[#E2136E] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                     @else
-                                        <svg class="w-6 h-6 text-neutral-400 group-hover:text-black transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                                        <svg class="w-6 h-6 text-neutral-400 group-hover:text-[#E2136E] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                     @endif
                                 </label>
                             @endforeach
                         </div>
                         @error('payment_method') <span class="text-xs text-red-600 mt-2 block">{{ $message }}</span> @enderror
+
+                        @if($payment_method === 'bkash')
+                            @php
+                                $bkashNumber = setting('bkash_number');
+                                $bkashType = setting('bkash_account_type', 'Personal');
+                                $bkashActionEn = match ($bkashType) {
+                                    'Merchant' => 'Make Payment',
+                                    'Agent' => 'Cash Out',
+                                    default => 'Send Money',
+                                };
+                                $bkashActionBn = match ($bkashType) {
+                                    'Merchant' => 'পেমেন্ট (Make Payment)',
+                                    'Agent' => 'ক্যাশ আউট (Cash Out)',
+                                    default => 'সেন্ড মানি (Send Money)',
+                                };
+                                $bkashTypeBn = match ($bkashType) {
+                                    'Merchant' => 'মার্চেন্ট',
+                                    'Agent' => 'এজেন্ট',
+                                    default => 'পার্সোনাল',
+                                };
+                            @endphp
+                            <div class="mt-4 border border-[#E2136E]/30 bg-[#FDF2F8]/60 p-5 space-y-5" x-data="{ copied: false }">
+                                {{-- Header & Account Number --}}
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-pink-200/70 pb-4">
+                                    <div>
+                                        <p class="text-xs font-bold uppercase tracking-wider text-[#BE185D]">
+                                            Manual bKash Payment Instructions
+                                        </p>
+                                        <p class="text-xs font-semibold text-[#9D174D] mt-0.5">
+                                            ম্যানুয়াল বিকাশ পেমেন্ট নির্দেশনা
+                                        </p>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <div class="bg-white border border-pink-200 px-3 py-2 text-right">
+                                            <p class="text-[10px] uppercase tracking-wider text-neutral-400">Payable / পরিশোধযোগ্য</p>
+                                            <p class="text-sm font-extrabold font-mono text-neutral-900">{{ $currency }}{{ number_format($total) }}</p>
+                                        </div>
+                                        @if($bkashNumber)
+                                            <div class="bg-white border border-pink-200 px-3 py-2 flex items-center gap-3">
+                                                <div>
+                                                    <p class="text-[10px] uppercase tracking-wider text-neutral-400">{{ $bkashType }} ({{ $bkashTypeBn }})</p>
+                                                    <p class="text-sm font-bold font-mono text-[#E2136E]">{{ $bkashNumber }}</p>
+                                                </div>
+                                                <button type="button"
+                                                    @click="navigator.clipboard.writeText('{{ $bkashNumber }}'); copied = true; setTimeout(() => copied = false, 2000)"
+                                                    class="text-[11px] font-semibold px-2.5 py-1 bg-[#E2136E] text-white hover:bg-[#BE185D] transition-colors shrink-0">
+                                                    <span x-show="!copied">Copy / কপি</span>
+                                                    <span x-show="copied" x-cloak>Copied!</span>
+                                                </button>
+                                            </div>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                @if(! $bkashNumber)
+                                    <div class="bg-amber-50 border border-amber-200 text-amber-800 px-3.5 py-2.5 text-xs space-y-1">
+                                        <p class="font-semibold">Store bKash number is not configured yet. Please check Admin Settings &rarr; Payment or choose Cash on Delivery.</p>
+                                        <p>দোকানের বিকাশ নম্বর এখনো সেট করা হয়নি। অনুগ্রহ করে অ্যাডমিন সেটিংস থেকে নম্বর যোগ করুন অথবা ক্যাশ অন ডেলিভারি বেছে নিন।</p>
+                                    </div>
+                                @endif
+
+                                {{-- Custom Admin Note (if set) --}}
+                                @if(setting('bkash_instructions'))
+                                    <div class="bg-white border border-pink-200/80 px-3.5 py-2.5 text-xs text-neutral-700 leading-relaxed">
+                                        {{ setting('bkash_instructions') }}
+                                    </div>
+                                @endif
+
+                                {{-- Step-by-Step Bilingual Guide --}}
+                                <div class="bg-white border border-pink-100 p-4 space-y-3 text-xs">
+                                    <div class="flex items-start gap-2.5">
+                                        <span class="w-5 h-5 rounded-full bg-[#E2136E] text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">1</span>
+                                        <div class="space-y-0.5 text-neutral-700">
+                                            <p>Open your <strong>bKash App</strong> or dial <code class="font-mono font-bold text-[#BE185D]">*247#</code>, then select <strong>{{ $bkashActionEn }}</strong>.</p>
+                                            <p class="text-neutral-500">আপনার <strong>বিকাশ অ্যাপ</strong> খুলুন অথবা <code class="font-mono font-bold text-[#BE185D]">*247#</code> ডায়াল করে <strong>{{ $bkashActionBn }}</strong> অপশনে যান।</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start gap-2.5">
+                                        <span class="w-5 h-5 rounded-full bg-[#E2136E] text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">2</span>
+                                        <div class="space-y-0.5 text-neutral-700">
+                                            <p>Enter our {{ $bkashType }} bKash number @if($bkashNumber)<strong class="font-mono text-[#E2136E]">{{ $bkashNumber }}</strong>@endif and send the exact amount <strong class="text-neutral-900">{{ $currency }}{{ number_format($total) }}</strong>.</p>
+                                            <p class="text-neutral-500">আমাদের {{ $bkashTypeBn }} বিকাশ নম্বরে @if($bkashNumber)<strong class="font-mono text-[#E2136E]">{{ $bkashNumber }}</strong>@endif সঠিক পরিমাণ <strong class="text-neutral-900">{{ $currency }}{{ number_format($total) }}</strong> পাঠান।</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start gap-2.5">
+                                        <span class="w-5 h-5 rounded-full bg-[#E2136E] text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">3</span>
+                                        <div class="space-y-0.5 text-neutral-700">
+                                            <p>Note down the <strong>Transaction ID (TrxID)</strong> from the bKash confirmation SMS or app receipt.</p>
+                                            <p class="text-neutral-500">পেমেন্ট সম্পন্ন হলে বিকাশ কনফার্মেশন মেসেজ বা অ্যাপ থেকে প্রাপ্ত <strong>Transaction ID (TrxID)</strong> সংগ্রহ করুন।</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start gap-2.5">
+                                        <span class="w-5 h-5 rounded-full bg-[#E2136E] text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">4</span>
+                                        <div class="space-y-0.5 text-neutral-700">
+                                            <p>Enter <strong>Your bKash Number</strong> and the <strong>TrxID</strong> below, then click <strong>Place Order</strong>. Our team will verify your payment.</p>
+                                            <p class="text-neutral-500">নিচের ঘরে <strong>আপনার বিকাশ নম্বর</strong> ও <strong>TrxID</strong> লিখে <strong>Place Order</strong> বাটনে ক্লিক করুন। আমরা যাচাই করে অর্ডার কনফার্ম করব।</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {{-- Input Fields --}}
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold uppercase tracking-wider mb-1">Your bKash Number</label>
+                                        <p class="text-[11px] text-neutral-500 mb-2">যে বিকাশ নম্বর থেকে টাকা পাঠিয়েছেন</p>
+                                        <input type="text" wire:model="bkash_sender_number" class="input-field bg-white" placeholder="01XXXXXXXXX">
+                                        @error('bkash_sender_number') <span class="text-xs text-red-600 mt-1 block">{{ $message }}</span> @enderror
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold uppercase tracking-wider mb-1">bKash Transaction ID (TrxID)</label>
+                                        <p class="text-[11px] text-neutral-500 mb-2">বিকাশ মেসেজে প্রাপ্ত TrxID লিখুন</p>
+                                        <input type="text" wire:model="bkash_trx_id" class="input-field bg-white uppercase font-mono" placeholder="e.g. C8N2K4M9P1">
+                                        @error('bkash_trx_id') <span class="text-xs text-red-600 mt-1 block">{{ $message }}</span> @enderror
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
                     </div>
 
                     <div>

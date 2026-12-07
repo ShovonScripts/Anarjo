@@ -31,15 +31,17 @@
     <section class="border-b border-neutral-200 overflow-hidden reveal">
         <div class="relative bg-neutral-900" x-data="{ current: 0 }" x-init="setInterval(() => { current = (current + 1) % {{ $aboutSlides->count() }} }, 5000)">
             @foreach($aboutSlides as $i => $slide)
+            @if($slide->image)
             <div x-show="current === {{ $i }}" x-cloak x-transition:enter="transition-opacity duration-700" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" class="w-full">
                 @if($slide->link)
-                <a href="{{ $slide->link }}" target="_blank" rel="noopener noreferrer">
+                <a href="{{ $slide->link }}" @if(str_starts_with($slide->link, 'http')) target="_blank" rel="noopener noreferrer" @endif>
                     <img src="{{ asset('storage/' . $slide->image) }}" alt="{{ $slide->title ?? 'About ' . setting('site_name', config('app.name')) }}" class="w-full h-[300px] md:h-[450px] object-cover opacity-90" loading="lazy">
                 </a>
                 @else
                 <img src="{{ asset('storage/' . $slide->image) }}" alt="{{ $slide->title ?? 'About ' . setting('site_name', config('app.name')) }}" class="w-full h-[300px] md:h-[450px] object-cover opacity-90" loading="lazy">
                 @endif
             </div>
+            @endif
             @endforeach
             @if($aboutSlides->count() > 1)
             <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-neutral-900/60 to-transparent pointer-events-none"></div>

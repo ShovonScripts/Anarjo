@@ -39,7 +39,7 @@ function initSwipers() {
     // 2. Featured Book Rotator (Hero Left)
     const featuredBookSwiperEl = document.querySelector('.featured-book-swiper');
     if (featuredBookSwiperEl && !featuredBookSwiperEl.swiper) {
-        const slideCount = featuredBookSwiperEl.query.querySelectorAll('.swiper-slide').length;
+        const slideCount = featuredBookSwiperEl.querySelectorAll('.swiper-slide').length;
         const swiper = new Swiper(featuredBookSwiperEl, {
             modules: [Autoplay, Pagination, Navigation],
             slidesPerView: 1,

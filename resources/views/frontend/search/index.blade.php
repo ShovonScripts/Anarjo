@@ -49,7 +49,7 @@
                             <img src="{{ asset('storage/' . $author->photo) }}" alt="{{ $author->name }}" class="w-full h-full object-cover">
                         @else
                             <div class="w-full h-full bg-neutral-100 flex items-center justify-center">
-                                <span class="text-xl font-bold text-neutral-300">{{ substr($author->name, 0, 1) }}</span>
+                                <span class="text-xl font-bold text-neutral-300">{{ mb_substr($author->name, 0, 1) }}</span>
                             </div>
                         @endif
                     </div>

@@ -20,4 +20,14 @@ class OrderItem extends Model
     {
         return $this->belongsTo(Book::class);
     }
+
+    public function stationery(): BelongsTo
+    {
+        return $this->belongsTo(Stationery::class, 'book_id');
+    }
+
+    public function getProductAttribute(): Book|Stationery|null
+    {
+        return $this->item_type === 'stationery' ? $this->stationery : $this->book;
+    }
 }

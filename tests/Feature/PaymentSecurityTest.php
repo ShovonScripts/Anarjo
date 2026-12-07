@@ -3,15 +3,19 @@
 namespace Tests\Feature;
 
 use App\Enums\PaymentStatus;
+use App\Livewire\Admin\Settings;
+use App\Models\Address;
 use App\Models\Author;
 use App\Models\Book;
+use App\Models\Brand;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Stationery;
 use App\Models\User;
 use App\Services\Cart\CartService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class PaymentSecurityTest extends TestCase
@@ -28,12 +32,12 @@ class PaymentSecurityTest extends TestCase
             'subtotal' => $total,
             'shipping' => 0,
             'total' => $total,
-            'payment_method' => 'sslcommerz',
+            'payment_method' => 'bkash',
             'payment_status' => PaymentStatus::Pending->value,
         ]);
     }
 
-    public function test_legacy_success_route_is_removed(): void
+    public function test_removed_gateway_routes_return_not_found(): void
     {
         $user = User::factory()->create();
         $order = $this->makePendingOrder();
@@ -42,121 +46,134 @@ class PaymentSecurityTest extends TestCase
             ->post('/payment/success', ['invoice_no' => $order->invoice_no])
             ->assertNotFound();
 
+        $this->post('/payment/sslcommerz/success', ['tran_id' => $order->invoice_no])
+            ->assertNotFound();
+
+        $this->post('/payment/sslcommerz/ipn', ['tran_id' => $order->invoice_no])
+            ->assertNotFound();
+
+        $this->post('/payment/bkash/callback', ['paymentID' => 'pay_123', 'status' => 'success'])
+            ->assertNotFound();
+
+        $this->actingAs($order->user)
+            ->get("/order/{$order->id}/payment")
+            ->assertNotFound();
+    }
+
+    public function test_checkout_rejects_removed_sslcommerz_method(): void
+    {
+        $author = Author::factory()->create();
+        $book = Book::factory()->create([
+            'author_id' => $author->id,
+            'price' => 200,
+            'stock' => 5,
+            'status' => 'published',
+        ]);
+
+        (new CartService)->add($book->id, 1);
+
+        Livewire::test('checkout')
+            ->set('email', 'guest@example.com')
+            ->set('name', 'Guest User')
+            ->set('phone', '01700000000')
+            ->set('district', 'Dhaka')
+            ->set('area', 'Dhanmondi')
+            ->set('address', '123 Test Street')
+            ->set('payment_method', 'sslcommerz')
+            ->call('placeOrder')
+            ->assertHasErrors('payment_method');
+
+        $this->assertDatabaseCount('orders', 0);
+    }
+
+    public function test_manual_bkash_requires_sender_number_and_trx_id(): void
+    {
+        $author = Author::factory()->create();
+        $book = Book::factory()->create([
+            'author_id' => $author->id,
+            'price' => 200,
+            'stock' => 5,
+            'status' => 'published',
+        ]);
+
+        (new CartService)->add($book->id, 1);
+
+        Livewire::test('checkout')
+            ->set('email', 'guest@example.com')
+            ->set('name', 'Guest User')
+            ->set('phone', '01700000000')
+            ->set('district', 'Dhaka')
+            ->set('area', 'Dhanmondi')
+            ->set('address', '123 Test Street')
+            ->set('payment_method', 'bkash')
+            ->call('placeOrder')
+            ->assertHasErrors(['bkash_sender_number', 'bkash_trx_id']);
+
+        $this->assertDatabaseCount('orders', 0);
+    }
+
+    public function test_guest_can_place_manual_bkash_order(): void
+    {
+        $author = Author::factory()->create();
+        $book = Book::factory()->create([
+            'author_id' => $author->id,
+            'price' => 250,
+            'stock' => 5,
+            'status' => 'published',
+        ]);
+
+        (new CartService)->add($book->id, 2);
+
+        $response = Livewire::test('checkout')
+            ->set('email', 'bkash@example.com')
+            ->set('name', 'Bkash Buyer')
+            ->set('phone', '01711111111')
+            ->set('district', 'Dhaka')
+            ->set('area', 'Mirpur')
+            ->set('address', 'House 10, Road 5')
+            ->set('payment_method', 'bkash')
+            ->set('bkash_sender_number', '01711111111')
+            ->set('bkash_trx_id', 'c8n2k4m9p1')
+            ->call('placeOrder');
+
+        $response->assertHasNoErrors();
+        $response->assertRedirect();
+
         $this->assertDatabaseHas('orders', [
-            'id' => $order->id,
+            'guest_email' => 'bkash@example.com',
+            'payment_method' => 'bkash',
+            'payment_id' => 'C8N2K4M9P1',
             'payment_status' => PaymentStatus::Pending->value,
         ]);
     }
 
-    public function test_sslcommerz_callback_rejects_an_unverified_transaction(): void
+    public function test_authenticated_user_checkout_works_with_saved_address_and_null_postal_code(): void
     {
-        Http::fake([
-            '*' => Http::response(['status' => 'FAILED']),
+        $user = User::factory()->create();
+        $savedAddress = Address::create([
+            'user_id' => $user->id,
+            'name' => 'Saved User',
+            'phone' => '01811111111',
+            'district' => 'Dhaka',
+            'area' => 'Banani',
+            'address' => 'Road 11',
+            'postal_code' => null,
         ]);
 
-        $order = $this->makePendingOrder(500);
-
-        $this->post(route('payment.sslcommerz.success'), [
-            'tran_id' => $order->invoice_no,
-            'amount' => '500',
-            'currency' => 'BDT',
-        ])->assertRedirect();
-
-        $this->assertDatabaseHas('orders', [
-            'id' => $order->id,
-            'payment_status' => PaymentStatus::Failed->value,
-        ]);
-    }
-
-    public function test_sslcommerz_callback_rejects_a_mismatched_amount(): void
-    {
-        Http::fake();
-
-        $order = $this->makePendingOrder(500);
-
-        $this->post(route('payment.sslcommerz.success'), [
-            'tran_id' => $order->invoice_no,
-            'amount' => '100',
-            'currency' => 'BDT',
-        ])->assertRedirect();
-
-        Http::assertNothingSent();
-
-        $this->assertDatabaseHas('orders', [
-            'id' => $order->id,
-            'payment_status' => PaymentStatus::Failed->value,
-        ]);
-    }
-
-    public function test_sslcommerz_ipn_marks_order_complete_only_when_validated(): void
-    {
-        Http::fake([
-            '*' => Http::response(['status' => 'VALID']),
+        $author = Author::factory()->create();
+        $book = Book::factory()->create([
+            'author_id' => $author->id,
+            'price' => 300,
+            'stock' => 5,
+            'status' => 'published',
         ]);
 
-        $order = $this->makePendingOrder(500);
+        (new CartService)->add($book->id, 1);
 
-        $this->post(route('payment.sslcommerz.ipn'), [
-            'tran_id' => $order->invoice_no,
-            'amount' => '500',
-            'currency' => 'BDT',
-        ])->assertOk();
-
-        $this->assertDatabaseHas('orders', [
-            'id' => $order->id,
-            'payment_status' => PaymentStatus::Completed->value,
-        ]);
-    }
-
-    public function test_sslcommerz_success_does_not_downgrade_an_already_completed_order(): void
-    {
-        // Simulate IPN arriving before the customer redirect (docs guarantee this order).
-        $order = $this->makePendingOrder(500);
-        $order->update(['payment_status' => PaymentStatus::Completed->value]);
-
-        $this->post(route('payment.sslcommerz.success'), [
-            'tran_id' => $order->invoice_no,
-            'amount' => '500',
-            'currency' => 'BDT',
-        ])->assertRedirect();
-
-        $this->assertDatabaseHas('orders', [
-            'id' => $order->id,
-            'payment_status' => PaymentStatus::Completed->value,
-        ]);
-    }
-
-    public function test_sslcommerz_cancel_does_not_downgrade_a_completed_order(): void
-    {
-        $order = $this->makePendingOrder(500);
-        $order->update(['payment_status' => PaymentStatus::Completed->value]);
-
-        $this->post(route('payment.sslcommerz.cancel'), [
-            'tran_id' => $order->invoice_no,
-            'amount' => '500',
-            'currency' => 'BDT',
-        ])->assertRedirect();
-
-        $this->assertDatabaseHas('orders', [
-            'id' => $order->id,
-            'payment_status' => PaymentStatus::Completed->value,
-        ]);
-    }
-
-    public function test_sslcommerz_cancel_marks_a_pending_order_cancelled(): void
-    {
-        $order = $this->makePendingOrder(500);
-
-        $this->post(route('payment.sslcommerz.cancel'), [
-            'tran_id' => $order->invoice_no,
-            'amount' => '500',
-            'currency' => 'BDT',
-        ])->assertRedirect();
-
-        $this->assertDatabaseHas('orders', [
-            'id' => $order->id,
-            'payment_status' => PaymentStatus::Cancelled->value,
-        ]);
+        $this->actingAs($user)
+            ->get(route('checkout'))
+            ->assertOk()
+            ->assertSee($savedAddress->name);
     }
 
     public function test_unpaid_order_restores_stock_when_payment_cancelled(): void
@@ -170,12 +187,12 @@ class PaymentSecurityTest extends TestCase
         ]);
 
         $order = Order::create([
-            'user_id' => $orderUser = User::factory()->create()->id,
+            'user_id' => User::factory()->create()->id,
             'invoice_no' => 'INV-RESTORE-'.fake()->unique()->numberBetween(1000, 99999),
             'subtotal' => 200,
             'shipping' => 0,
             'total' => 200,
-            'payment_method' => 'sslcommerz',
+            'payment_method' => 'bkash',
             'payment_status' => PaymentStatus::Pending->value,
         ]);
 
@@ -188,11 +205,7 @@ class PaymentSecurityTest extends TestCase
             'subtotal' => 400,
         ]);
 
-        $this->post(route('payment.sslcommerz.cancel'), [
-            'tran_id' => $order->invoice_no,
-            'amount' => '200',
-            'currency' => 'BDT',
-        ])->assertRedirect();
+        $order->update(['payment_status' => PaymentStatus::Cancelled->value]);
 
         $this->assertSame(7, $book->fresh()->stock);
         $this->assertTrue((bool) $order->fresh()->stock_restored);
@@ -214,7 +227,7 @@ class PaymentSecurityTest extends TestCase
             'subtotal' => 200,
             'shipping' => 0,
             'total' => 200,
-            'payment_method' => 'sslcommerz',
+            'payment_method' => 'bkash',
             'payment_status' => PaymentStatus::Pending->value,
         ]);
 
@@ -323,66 +336,84 @@ class PaymentSecurityTest extends TestCase
         $this->assertSame(3, $book->fresh()->stock);
     }
 
-    public function test_guest_can_access_payment_page_with_token(): void
+    public function test_stationery_item_can_be_ordered_and_displayed_without_matching_book_id(): void
     {
-        $order = Order::create([
-            'user_id' => null,
-            'guest_email' => 'guest@example.com',
-            'invoice_no' => 'INV-GUEST-'.fake()->unique()->numberBetween(1000, 99999),
-            'subtotal' => 500,
-            'shipping' => 50,
-            'total' => 550,
-            'payment_method' => 'bkash',
-            'payment_status' => PaymentStatus::Pending->value,
-            'confirmation_token' => 'test-token-12345',
+        $brand = Brand::factory()->create(['status' => 'active']);
+        $stationery = Stationery::factory()->create([
+            'id' => 9999,
+            'brand_id' => $brand->id,
+            'title' => 'Matador Gel Pen Pack',
+            'price' => 120,
+            'sale_price' => null,
+            'stock' => 10,
+            'status' => 'published',
         ]);
 
-        $this->get(route('payment.process', ['order' => $order, 'token' => 'test-token-12345']))
-            ->assertOk();
+        (new CartService)->add($stationery->id, 2, 'stationery');
+
+        Livewire::test('checkout')
+            ->set('email', 'stationery@example.com')
+            ->set('name', 'Stationery Buyer')
+            ->set('phone', '01722222222')
+            ->set('district', 'Dhaka')
+            ->set('area', 'Uttara')
+            ->set('address', 'Sector 7')
+            ->set('payment_method', 'cod')
+            ->call('placeOrder')
+            ->assertHasNoErrors();
+
+        $order = Order::where('guest_email', 'stationery@example.com')->firstOrFail();
+
+        $this->assertSame(8, $stationery->fresh()->stock);
+        $this->get($order->confirmationUrl())
+            ->assertOk()
+            ->assertSee('Matador Gel Pen Pack');
     }
 
-    public function test_guest_cannot_access_payment_page_without_token(): void
+    public function test_admin_can_configure_manual_bkash_number_from_backend_settings(): void
     {
-        $order = Order::create([
-            'user_id' => null,
-            'guest_email' => 'guest@example.com',
-            'invoice_no' => 'INV-GUEST2-'.fake()->unique()->numberBetween(1000, 99999),
-            'subtotal' => 500,
-            'shipping' => 50,
-            'total' => 550,
-            'payment_method' => 'bkash',
-            'payment_status' => PaymentStatus::Pending->value,
-            'confirmation_token' => 'test-token-67890',
+        Role::firstOrCreate(['name' => 'Super Admin']);
+        $admin = User::factory()->create();
+        $admin->assignRole('Super Admin');
+
+        $this->actingAs($admin);
+
+        Livewire::test(Settings::class)
+            ->set('tab', 'payment')
+            ->set('pm_bkash', true)
+            ->set('bkash_number', '')
+            ->call('save')
+            ->assertHasErrors('bkash_number');
+
+        Livewire::test(Settings::class)
+            ->set('tab', 'payment')
+            ->set('pm_cod', true)
+            ->set('pm_bkash', true)
+            ->set('bkash_number', '01712-345678')
+            ->set('bkash_account_type', 'Merchant')
+            ->set('bkash_instructions', 'Make Payment to our Merchant number.')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('settings', [
+            'key' => 'bkash_number',
+            'value' => '01712345678',
         ]);
 
-        $this->get(route('payment.process', ['order' => $order]))
-            ->assertForbidden();
-    }
-
-    public function test_sslcommerz_validation_with_val_id_completes_order(): void
-    {
-        $order = $this->makePendingOrder(500);
-
-        Http::fake([
-            '*validator/api/validationserverAPI.php*' => Http::response([
-                'status' => 'VALID',
-                'tran_id' => $order->invoice_no,
-                'amount' => '500.00',
-                'currency' => 'BDT',
-            ]),
+        $author = Author::factory()->create();
+        $book = Book::factory()->create([
+            'author_id' => $author->id,
+            'price' => 350,
+            'stock' => 5,
+            'status' => 'published',
         ]);
 
-        $this->post(route('payment.sslcommerz.success'), [
-            'tran_id' => $order->invoice_no,
-            'val_id' => 'val_12345678',
-            'amount' => '500',
-            'currency' => 'BDT',
-        ])->assertRedirect();
+        (new CartService)->add($book->id, 1);
 
-        $this->assertDatabaseHas('orders', [
-            'id' => $order->id,
-            'payment_status' => PaymentStatus::Completed->value,
-            'payment_id' => 'val_12345678',
-        ]);
+        Livewire::test('checkout')
+            ->set('payment_method', 'bkash')
+            ->assertSee('01712345678')
+            ->assertSee('Merchant')
+            ->assertSee('Make Payment to our Merchant number.');
     }
 }

@@ -39,7 +39,9 @@
                             <h4 class="text-white text-xs font-semibold uppercase tracking-widest mb-5">Shop</h4>
                             <ul class="space-y-3">
                                 <li><a href="{{ route('books.index') }}" class="text-sm text-neutral-400 hover:text-white transition-colors">Books</a></li>
-                                <li><a href="{{ route('stationeries.index') }}" class="text-sm text-neutral-400 hover:text-white transition-colors">Stationery</a></li>
+                                @if (stationeryEnabled())
+                                    <li><a href="{{ route('stationeries.index') }}" class="text-sm text-neutral-400 hover:text-white transition-colors">Stationery</a></li>
+                                @endif
                             </ul>
                         </div>
                         <div>

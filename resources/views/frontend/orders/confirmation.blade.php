@@ -64,16 +64,19 @@
         {{-- Order Summary --}}
         <div class="space-y-3 text-sm mb-6">
             @foreach($order->items as $item)
+                @php
+                    $itemImage = $item->item_type === 'stationery' ? $item->product?->image : $item->product?->cover_image;
+                @endphp
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-14 bg-neutral-100 flex-shrink-0 flex items-center justify-center overflow-hidden">
-                        @if($item->book?->cover_image)
-                            <img src="{{ asset('storage/' . $item->book->cover_image) }}" class="w-full h-full object-cover">
+                        @if($itemImage)
+                            <img src="{{ asset('storage/' . $itemImage) }}" class="w-full h-full object-cover">
                         @else
                             <span class="text-neutral-300 text-xs">+</span>
                         @endif
                     </div>
                     <div class="flex-1 min-w-0">
-                        <p class="font-semibold text-xs uppercase tracking-wider truncate">{{ $item->book?->title ?? 'Product' }}</p>
+                        <p class="font-semibold text-xs uppercase tracking-wider truncate">{{ $item->product?->title ?? 'Product' }}</p>
                         <p class="text-neutral-500 text-xs">Qty: {{ $item->qty }}</p>
                     </div>
                     <p class="font-bold text-sm">{{ setting('currency_symbol', '৳') }}{{ number_format($item->subtotal) }}</p>
@@ -133,9 +136,11 @@
                     <span class="w-2 h-2 rounded-full {{ in_array($order->payment_status, ['completed']) ? 'bg-green-500' : 'bg-amber-400 animate-pulse' }}"></span>
                     <span class="text-neutral-600">
                         @if($order->payment_status === 'completed')
-                            Paid via {{ ucfirst($order->payment_method) }}
+                            Paid via {{ $order->payment_method === 'bkash' ? 'Manual bKash' : 'Cash on Delivery' }}
+                        @elseif($order->payment_method === 'bkash')
+                            Manual bKash ({{ ucfirst($order->payment_status) }})@if($order->payment_id) · TrxID: <span class="font-mono font-semibold">{{ $order->payment_id }}</span>@endif
                         @else
-                            {{ ucfirst($order->payment_status) }}
+                            Cash on Delivery ({{ ucfirst($order->payment_status) }})
                         @endif
                     </span>
                 </div>

@@ -34,7 +34,7 @@ class SecurityHeaders
             "style-src 'self' 'unsafe-inline' https://fonts.bunny.net https://cdn.jsdelivr.net https://fonts.maateen.me",
             "font-src 'self' https://fonts.bunny.net https://cdn.jsdelivr.net https://fonts.maateen.me data:",
             "img-src 'self' data: blob:",
-            "connect-src 'self' https://fonts.bunny.net https://www.googletagmanager.com https://www.google-analytics.com",
+            "connect-src 'self' https://fonts.bunny.net https://cdn.jsdelivr.net https://www.googletagmanager.com https://www.google-analytics.com",
             "frame-src 'none'",
             "object-src 'none'",
             "base-uri 'self'",

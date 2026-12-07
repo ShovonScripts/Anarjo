@@ -30,26 +30,32 @@ trait ManagesHeroSlides
 
     public function editSlide($id): void
     {
-        $slide = HeroSlide::findOrFail($id);
+        $slide = HeroSlide::where('page', $this->heroSlidePage())->findOrFail($id);
+        $this->resetValidation();
         $this->slide_id = $slide->id;
         $this->slide_link = $slide->link;
         $this->slide_sort_order = $slide->sort_order;
         $this->slide_status = $slide->status;
         $this->slide_image = $slide->image;
+        $this->slide_new_image = null;
         $this->slideModal = true;
     }
 
     public function storeSlide(): void
     {
+        $imageRule = ($this->slide_id && $this->slide_image)
+            ? 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:3072'
+            : 'required|image|mimes:jpeg,png,jpg,gif,webp|max:3072';
+
         $this->validate([
             'slide_link' => 'nullable|string|max:255',
             'slide_sort_order' => 'required|integer|min:0',
             'slide_status' => 'boolean',
-            'slide_new_image' => 'nullable|image|max:3072',
+            'slide_new_image' => $imageRule,
         ]);
 
         $data = [
-            'link' => $this->slide_link,
+            'link' => trim((string) $this->slide_link) ?: null,
             'sort_order' => $this->slide_sort_order,
             'status' => $this->slide_status,
             'page' => $this->heroSlidePage(),
@@ -68,12 +74,12 @@ trait ManagesHeroSlides
 
     public function deleteSlide($id): void
     {
-        HeroSlide::find($id)?->delete();
+        HeroSlide::where('page', $this->heroSlidePage())->find($id)?->delete();
     }
 
     public function toggleSlide($id): void
     {
-        $slide = HeroSlide::find($id);
+        $slide = HeroSlide::where('page', $this->heroSlidePage())->find($id);
         if ($slide) {
             $slide->update(['status' => ! $slide->status]);
         }

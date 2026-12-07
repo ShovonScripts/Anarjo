@@ -19,7 +19,7 @@
         <form wire:submit="save" class="px-8 py-6 space-y-6">
             <div>
                 <x-input-label for="home_section_title" value="Section Title" />
-                <x-text-input wire:model="home_section_title" id="home_section_title" class="mt-1 block w-full" placeholder="আনারজো পাবলিকেশনস" />
+                <x-text-input wire:model="home_section_title" id="home_section_title" class="mt-1 block w-full" placeholder="অনার্য পাবলিকেশন্স লি." />
                 <p class="mt-1 text-xs text-neutral-400">The small uppercase label above the Bangla text.</p>
             </div>
             <div>
@@ -50,7 +50,7 @@
                                         ['link'],
                                     ]
                                 },
-                                placeholder: 'আনারজো সম্পর্কে বাংলা লেখা...'
+                                placeholder: 'অনার্য পাবলিকেশন্স সম্পর্কে বাংলা লেখা...'
                             });
                             if ($wire.get('home_about_bangla')) {
                                 quill.root.innerHTML = $wire.get('home_about_bangla');

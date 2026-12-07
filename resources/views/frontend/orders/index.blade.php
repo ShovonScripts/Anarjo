@@ -36,7 +36,7 @@
 
                     <div class="flex flex-wrap gap-2 mb-3">
                         @foreach($order->items->take(3) as $item)
-                            <span class="text-xs bg-neutral-100 text-neutral-600 px-2.5 py-1 rounded">{{ $item->book?->title ?? 'Product' }} ×{{ $item->qty }}</span>
+                            <span class="text-xs bg-neutral-100 text-neutral-600 px-2.5 py-1 rounded">{{ $item->product?->title ?? 'Product' }} ×{{ $item->qty }}</span>
                         @endforeach
                         @if($order->items->count() > 3)
                             <span class="text-xs bg-neutral-100 text-neutral-500 px-2.5 py-1 rounded">+{{ $order->items->count() - 3 }} more</span>

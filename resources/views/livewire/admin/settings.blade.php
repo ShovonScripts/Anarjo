@@ -252,7 +252,7 @@
         <div class="border border-neutral-200 bg-white">
             <div class="px-8 py-6 border-b border-neutral-200">
                 <h2 class="text-lg font-bold tracking-tight">Payment Settings</h2>
-                <p class="mt-1 text-sm text-neutral-500">Configure payment gateways for your store.</p>
+                <p class="mt-1 text-sm text-neutral-500">Configure Cash on Delivery and Manual bKash payment options for your store.</p>
             </div>
             <form wire:submit="save" class="px-8 py-6 space-y-8">
                 {{-- Payment Method Toggles --}}
@@ -266,50 +266,48 @@
                         </label>
                         <label class="flex items-center gap-3 cursor-pointer">
                             <input type="checkbox" wire:model="pm_bkash" class="border-neutral-300 text-black focus:ring-black">
-                            <span class="text-sm font-medium">bKash (Merchant API)</span>
-                        </label>
-                        <label class="flex items-center gap-3 cursor-pointer">
-                            <input type="checkbox" wire:model="pm_sslcommerz" class="border-neutral-300 text-black focus:ring-black">
-                            <span class="text-sm font-medium">SSLCommerz</span>
+                            <span class="text-sm font-medium">Manual bKash</span>
                         </label>
                     </div>
                 </div>
 
-                {{-- bKash Merchant API --}}
-                <div class="border border-neutral-200 p-6">
-                    <h3 class="text-sm font-bold uppercase tracking-wider mb-1">bKash Merchant API</h3>
-                    <p class="text-xs text-neutral-400 mb-4">Automatic payment processing via bKash Tokenized Checkout.</p>
-                    <div class="bg-neutral-50 border border-neutral-200 px-4 py-3 mb-4 text-sm text-neutral-600">
-                        <strong class="text-neutral-900">Credentials are managed via environment variables.</strong>
-                        Set <code class="text-brand-700 bg-brand-50 px-1.5 py-0.5 text-xs font-mono">BKASH_APP_KEY</code>,
-                        <code class="text-brand-700 bg-brand-50 px-1.5 py-0.5 text-xs font-mono">BKASH_APP_SECRET</code>,
-                        <code class="text-brand-700 bg-brand-50 px-1.5 py-0.5 text-xs font-mono">BKASH_USERNAME</code>, and
-                        <code class="text-brand-700 bg-brand-50 px-1.5 py-0.5 text-xs font-mono">BKASH_PASSWORD</code>
-                        in your <code class="text-brand-700 bg-brand-50 px-1.5 py-0.5 text-xs font-mono">.env</code> file.
+                {{-- Manual bKash Settings --}}
+                <div class="border border-neutral-200 p-6 space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-sm font-bold uppercase tracking-wider mb-1">Manual bKash Configuration</h3>
+                            <p class="text-xs text-neutral-400">Customers will see this bKash number on checkout and submit their sender number &amp; Transaction ID (TrxID).</p>
+                        </div>
+                        @if ($pm_bkash && $bkash_number)
+                            <span class="inline-flex items-center gap-1.5 bg-green-50 text-green-700 border border-green-200 px-3 py-1 text-xs font-semibold shrink-0">
+                                Active: {{ $bkash_number }} ({{ $bkash_account_type ?: 'Personal' }})
+                            </span>
+                        @elseif ($pm_bkash)
+                            <span class="inline-flex items-center gap-1.5 bg-amber-50 text-amber-700 border border-amber-200 px-3 py-1 text-xs font-semibold shrink-0">
+                                Number not set
+                            </span>
+                        @endif
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <x-input-label for="bkash_number" value="bKash Account Number" />
+                            <x-text-input wire:model="bkash_number" id="bkash_number" class="mt-1 block w-full font-mono" placeholder="01XXXXXXXXX" />
+                            <x-input-error :messages="$errors->get('bkash_number')" class="mt-1" />
+                        </div>
+                        <div>
+                            <x-input-label for="bkash_account_type" value="Account Type" />
+                            <select wire:model="bkash_account_type" id="bkash_account_type" class="input-field mt-1 block w-full">
+                                <option value="Personal">Personal (Send Money)</option>
+                                <option value="Merchant">Merchant (Make Payment)</option>
+                                <option value="Agent">Agent (Cash Out)</option>
+                            </select>
+                            <x-input-error :messages="$errors->get('bkash_account_type')" class="mt-1" />
+                        </div>
                     </div>
                     <div>
-                        <label class="inline-flex items-center gap-3">
-                            <input type="checkbox" wire:model="payment_bkash_sandbox" class="border-neutral-300 text-black focus:ring-black">
-                            <span class="text-sm font-medium">Sandbox Mode (Test)</span>
-                        </label>
-                    </div>
-                </div>
-
-                {{-- SSLCommerz --}}
-                <div class="border border-neutral-200 p-6">
-                    <h3 class="text-sm font-bold uppercase tracking-wider mb-1">SSLCommerz</h3>
-                    <p class="text-xs text-neutral-400 mb-4">Automatic payment processing via SSLCommerz.</p>
-                    <div class="bg-neutral-50 border border-neutral-200 px-4 py-3 mb-4 text-sm text-neutral-600">
-                        <strong class="text-neutral-900">Credentials are managed via environment variables.</strong>
-                        Set <code class="text-brand-700 bg-brand-50 px-1.5 py-0.5 text-xs font-mono">SSLCOMMERZ_STORE_ID</code> and
-                        <code class="text-brand-700 bg-brand-50 px-1.5 py-0.5 text-xs font-mono">SSLCOMMERZ_STORE_PASSWD</code>
-                        in your <code class="text-brand-700 bg-brand-50 px-1.5 py-0.5 text-xs font-mono">.env</code> file.
-                    </div>
-                    <div>
-                        <label class="inline-flex items-center gap-3">
-                            <input type="checkbox" wire:model="payment_sslcommerz_sandbox" class="border-neutral-300 text-black focus:ring-black">
-                            <span class="text-sm font-medium">Sandbox Mode (Test)</span>
-                        </label>
+                        <x-input-label for="bkash_instructions" value="Custom Instructions (optional)" />
+                        <textarea wire:model="bkash_instructions" id="bkash_instructions" rows="3" class="input-field mt-1 block w-full" placeholder="e.g. Send the total amount using Send Money, then enter your bKash number and TrxID below."></textarea>
+                        <x-input-error :messages="$errors->get('bkash_instructions')" class="mt-1" />
                     </div>
                 </div>
 
@@ -366,8 +364,8 @@
                             <p class="text-xs text-neutral-400 mt-1">Enable stationery products (pens, notebooks, etc.) on the frontend.</p>
                         </div>
                         <label class="inline-flex items-center gap-3 cursor-pointer">
-                            <input type="checkbox" wire:model="stationery_enabled" class="w-5 h-5 border-neutral-300 text-black focus:ring-black rounded">
-                            <span class="text-sm font-medium">{{ stationery_enabled ? 'Enabled' : 'Disabled' }}</span>
+                            <input type="checkbox" wire:model.live="stationery_enabled" class="w-5 h-5 border-neutral-300 text-black focus:ring-black rounded">
+                            <span class="text-sm font-medium">{{ $stationery_enabled ? 'Enabled' : 'Disabled' }}</span>
                         </label>
                     </div>
                     <div class="mt-4 p-3 bg-neutral-50 border border-neutral-200 text-sm text-neutral-600">

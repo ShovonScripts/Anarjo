@@ -24,9 +24,14 @@
             {{-- Logo --}}
             <div class="flex-shrink-0 border-b border-white/[0.06]">
                 <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-5 h-16">
-                    <div class="h-9 w-9 bg-gradient-to-br from-brand-500 to-brand-700 rounded-lg flex items-center justify-center text-white font-extrabold text-sm shadow-lg shadow-brand-600/20 flex-shrink-0">
-                        {{ substr(setting('site_name', config('app.name', 'A')), 0, 1) }}
-                    </div>
+                    @php $adminLogo = setting('header_logo') ?: setting('footer_logo'); @endphp
+                    @if ($adminLogo)
+                        <img src="{{ asset('storage/' . $adminLogo) }}" alt="{{ setting('site_name', config('app.name', 'Anarjo')) }}" class="h-9 w-9 rounded-lg object-contain bg-white p-0.5 flex-shrink-0">
+                    @else
+                        <div class="h-9 w-9 bg-gradient-to-br from-brand-500 to-brand-700 rounded-lg flex items-center justify-center text-white font-extrabold text-sm shadow-lg shadow-brand-600/20 flex-shrink-0">
+                            {{ mb_substr(setting('site_name', config('app.name', 'A')), 0, 1) }}
+                        </div>
+                    @endif
                     <div class="min-w-0">
                         <div class="text-base font-extrabold tracking-tight text-white leading-none truncate">{{ setting('site_name', config('app.name', 'Anarjo')) }}</div>
                         <div class="text-[10px] text-neutral-500 uppercase tracking-[0.2em] font-medium mt-0.5">Admin Panel</div>
@@ -225,7 +230,7 @@
             <div class="flex-shrink-0 border-t border-white/[0.06] p-3">
                 <div class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/[0.04] transition-all duration-150 group">
                     <div class="h-8 w-8 rounded-lg bg-gradient-to-br from-neutral-600 to-neutral-800 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-                        {{ substr(auth()->user()->name, 0, 1) }}
+                        {{ mb_substr(auth()->user()->name, 0, 1) }}
                     </div>
                     <div class="flex-1 min-w-0">
                         <a href="{{ route('profile') }}" class="text-sm font-medium text-neutral-300 group-hover:text-white transition-colors truncate block">{{ auth()->user()->name }}</a>

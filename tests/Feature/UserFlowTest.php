@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Admin\Settings;
 use App\Models\Author;
+use App\Models\Blog;
 use App\Models\Book;
 use App\Models\Category;
 use App\Models\Order;
@@ -14,6 +16,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Livewire\Volt\Volt;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class UserFlowTest extends TestCase
@@ -348,5 +351,77 @@ class UserFlowTest extends TestCase
 
         $component->assertHasNoErrors();
         $this->assertEquals('Updated Name', $user->fresh()->name);
+    }
+
+    public function test_publication_submit_route_renders(): void
+    {
+        $this->get(route('publication.submit'))->assertOk();
+    }
+
+    public function test_books_index_filters_by_category_query_param(): void
+    {
+        $author = Author::factory()->create();
+        $catA = Category::factory()->create(['name' => 'Kobita', 'slug' => 'kobita']);
+        $catB = Category::factory()->create(['name' => 'Natok', 'slug' => 'natok']);
+
+        $bookA = Book::factory()->create(['author_id' => $author->id, 'title' => 'Poems Book', 'status' => 'published']);
+        $bookA->categories()->attach($catA->id);
+
+        $bookB = Book::factory()->create(['author_id' => $author->id, 'title' => 'Drama Book', 'status' => 'published']);
+        $bookB->categories()->attach($catB->id);
+
+        $this->get(route('books.index', ['category' => 'kobita']))
+            ->assertOk()
+            ->assertSee('Poems Book')
+            ->assertDontSee('Drama Book');
+    }
+
+    public function test_blog_index_treats_category_all_as_unfiltered(): void
+    {
+        Blog::create([
+            'title' => 'Visible Blog Post',
+            'slug' => 'visible-blog-post',
+            'content' => '<p>Body</p>',
+            'status' => 'published',
+            'published_at' => now(),
+        ]);
+
+        $this->get(route('blog.index', ['category' => 'all']))
+            ->assertOk()
+            ->assertSee('Visible Blog Post');
+    }
+
+    public function test_stationery_feature_toggle_hides_and_restores_frontend_stationeries(): void
+    {
+        Role::firstOrCreate(['name' => 'Super Admin']);
+        $admin = User::factory()->create(['email_verified_at' => now()]);
+        $admin->assignRole('Super Admin');
+
+        $this->actingAs($admin)
+            ->get(route('admin.settings', ['tab' => 'features']))
+            ->assertOk()
+            ->assertSee('Feature Toggles');
+
+        // Turn OFF stationery
+        Livewire::test(Settings::class)
+            ->set('tab', 'features')
+            ->set('stationery_enabled', false)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->get(route('stationeries.index'))->assertNotFound();
+        $this->get(route('home'))->assertOk()->assertDontSee(route('stationeries.index'));
+        $this->get(route('books.index'))->assertOk()->assertDontSee(route('stationeries.index'));
+        $this->get(route('cart'))->assertOk()->assertDontSee(route('stationeries.index'));
+
+        // Turn ON stationery
+        Livewire::test(Settings::class)
+            ->set('tab', 'features')
+            ->set('stationery_enabled', true)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->get(route('stationeries.index'))->assertOk();
+        $this->get(route('home'))->assertOk()->assertSee(route('stationeries.index'));
     }
 }

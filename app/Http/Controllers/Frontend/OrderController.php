@@ -14,7 +14,7 @@ class OrderController extends Controller
 {
     public function index(): View
     {
-        $orders = Order::with('items')
+        $orders = Order::with(['items.book', 'items.stationery'])
             ->where('user_id', auth()->id())
             ->latest()
             ->paginate(15);
@@ -25,6 +25,8 @@ class OrderController extends Controller
     public function confirmation(Order $order, Request $request): View
     {
         abort_unless(Gate::forUser(auth()->user())->allows('view', $order), 404);
+
+        $order->load(['items.book', 'items.stationery', 'address']);
 
         return view('frontend.orders.confirmation', compact('order'));
     }

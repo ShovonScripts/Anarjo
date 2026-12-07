@@ -9,20 +9,22 @@
         </div>
     @endif
     {{-- About Bangla Section --}}
-    @if(setting('home_about_bangla'))
-    <section class="relative border-b border-neutral-200 bg-neutral-900 overflow-hidden reveal">
+    @if(setting('home_about_bangla') || setting('home_about_image') || setting('home_section_title'))
+    <section class="relative border-b border-neutral-200 bg-neutral-900 overflow-hidden">
         <div class="absolute inset-0 bg-cover bg-center ken-burns" @if(setting('home_about_image')) style="background-image: url('{{ asset('storage/' . setting('home_about_image')) }}');" @endif></div>
         <div class="absolute inset-0 bg-gradient-to-b from-neutral-900/70 via-neutral-900/30 to-neutral-950/80"></div>
         <div class="absolute inset-0 vignette"></div>
         <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 md:py-36">
             <div class="max-w-4xl mx-auto text-center">
                 <h1 class="about-typewriter font-serif text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-tight mb-5 min-h-[1.15em]">
-                    <span class="typed-text text-white" data-text="{{ setting('home_section_title', config('app.name')) }}"></span><span class="typed-cursor text-brand-400" aria-hidden="true">|</span>
+                    <span class="typed-text text-white" data-text="{{ setting('home_section_title', config('app.name')) }}">{{ setting('home_section_title', config('app.name')) }}</span><span class="typed-cursor text-brand-400" aria-hidden="true">|</span>
                 </h1>
                 <div class="mx-auto w-10 h-0.5 bg-brand-600 mb-8"></div>
+                @if(setting('home_about_bangla'))
                 <div class="text-base sm:text-lg md:text-2xl font-light leading-relaxed text-white/90 max-w-3xl mx-auto prose-headings:text-white/90 prose-headings:font-light prose-a:text-brand-400 prose-strong:text-white/90">
                     {!! setting('home_about_bangla') !!}
                 </div>
+                @endif
                 <div class="flex flex-wrap items-center justify-center gap-4 mt-10">
                     <a href="{{ route('about') }}" class="btn-primary bg-white text-neutral-900 hover:bg-white/90">About Us</a>
                     <a href="{{ route('books.index') }}" class="btn-outline border-white text-white hover:bg-white hover:text-neutral-900">Explore Books</a>
@@ -107,12 +109,19 @@
                         <div class="swiper-wrapper">
                             @foreach($heroSlides as $slide)
                             <div class="swiper-slide relative overflow-hidden">
+                                @if($slide->link && ! $slide->link_text)
+                                    <a href="{{ $slide->link }}" @if(str_starts_with($slide->link, 'http')) target="_blank" rel="noopener noreferrer" @endif class="block w-full h-full">
+                                @endif
                                 <div class="aspect-[4/3] sm:aspect-[16/9] lg:h-full lg:w-full bg-neutral-100 overflow-hidden flex items-center justify-center">
-                                    <img src="{{ asset('storage/' . $slide->image) }}" alt="{{ $slide->title ?? 'Hero slide' }}" class="min-w-full min-h-full object-cover object-center swiper-lazy" loading="lazy">
+                                    @if($slide->image)
+                                        <img src="{{ asset('storage/' . $slide->image) }}" alt="{{ $slide->title ?? 'Hero slide' }}" class="w-full h-full object-cover object-center" loading="lazy">
+                                    @else
+                                        <span class="text-sm text-neutral-400">{{ $slide->title ?? 'Banner' }}</span>
+                                    @endif
                                 </div>
-                                <div class="absolute inset-0 bg-gradient-to-t from-neutral-900/60 via-transparent to-transparent"></div>
-                                @if($slide->title || $slide->subtitle || $slide->description)
-                                <div class="absolute inset-0 flex items-end">
+                                <div class="absolute inset-0 bg-gradient-to-t from-neutral-900/60 via-transparent to-transparent pointer-events-none"></div>
+                                @if($slide->title || $slide->subtitle || $slide->description || ($slide->link && $slide->link_text))
+                                <div class="absolute inset-0 flex items-end pointer-events-none">
                                     <div class="px-5 sm:px-6 md:px-10 pb-6 sm:pb-8 md:pb-12 w-full">
                                         <div class="max-w-xl">
                                             @if($slide->subtitle)
@@ -125,7 +134,7 @@
                                                 <p class="text-sm md:text-base text-white/80 mt-2 md:mt-3 leading-relaxed max-w-lg line-clamp-3 md:line-clamp-none">{{ $slide->description }}</p>
                                             @endif
                                             @if($slide->link && $slide->link_text)
-                                                <a href="{{ $slide->link }}" class="inline-flex items-center gap-2 mt-4 md:mt-6 bg-white text-neutral-900 px-5 py-2.5 md:px-6 md:py-3 text-xs md:text-sm font-semibold uppercase tracking-wider hover:bg-white/90 transition-all duration-300">
+                                                <a href="{{ $slide->link }}" @if(str_starts_with($slide->link, 'http')) target="_blank" rel="noopener noreferrer" @endif class="pointer-events-auto inline-flex items-center gap-2 mt-4 md:mt-6 bg-white text-neutral-900 px-5 py-2.5 md:px-6 md:py-3 text-xs md:text-sm font-semibold uppercase tracking-wider hover:bg-white/90 transition-all duration-300">
                                                     {{ $slide->link_text }}
                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="square" stroke-linejoin="miter" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                                                 </a>
@@ -133,6 +142,9 @@
                                         </div>
                                     </div>
                                 </div>
+                                @endif
+                                @if($slide->link && ! $slide->link_text)
+                                    </a>
                                 @endif
                             </div>
                             @endforeach
@@ -237,7 +249,7 @@
                     @foreach($boxes as $box)
                         <div class="swiper-slide h-48 sm:h-64">
                             @if($box['link'])
-                                <a href="{{ $box['link'] }}" target="_blank" rel="noopener noreferrer" class="block w-full h-full" aria-label="{{ $box['title'] ?: 'Advertisement' }}">
+                                <a href="{{ $box['link'] }}" @if(str_starts_with($box['link'], 'http')) target="_blank" rel="noopener noreferrer" @endif class="block w-full h-full" aria-label="{{ $box['title'] ?: 'Advertisement' }}">
                                     <img src="{{ asset('storage/' . $box['image']) }}" alt="{{ $box['title'] ?: 'Advertisement' }}" class="w-full h-full object-contain" loading="lazy">
                                 </a>
                             @else
@@ -258,7 +270,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                     @foreach($boxes as $box)
                         @if($box['link'])
-                            <a href="{{ $box['link'] }}" target="_blank" rel="noopener noreferrer" class="group overflow-hidden bg-neutral-50" aria-label="{{ $box['title'] ?: 'Advertisement' }}">
+                            <a href="{{ $box['link'] }}" @if(str_starts_with($box['link'], 'http')) target="_blank" rel="noopener noreferrer" @endif class="group overflow-hidden bg-neutral-50" aria-label="{{ $box['title'] ?: 'Advertisement' }}">
                                 <img src="{{ asset('storage/' . $box['image']) }}" alt="{{ $box['title'] ?: 'Advertisement' }}" class="w-full h-auto object-contain transition-transform duration-500 group-hover:scale-[1.03]" loading="lazy">
                             </a>
                         @else

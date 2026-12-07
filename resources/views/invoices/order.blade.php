@@ -246,7 +246,7 @@
                     <tr>
                         <td>{{ $index + 1 }}</td>
                         <td>
-                            {{ $item->book?->title ?? 'Product #' . $item->book_id }}
+                            {{ $item->product?->title ?? 'Product #' . $item->book_id }}
                             @if($item->item_type === 'stationery')
                                 <small>(Stationery)</small>
                             @endif
@@ -287,7 +287,7 @@
         @if($order->payment_method)
             <div class="meta-section">
                 <p class="meta-label">Payment Method</p>
-                <p class="meta-value">{{ strtoupper($order->payment_method) }}</p>
+                <p class="meta-value">{{ $order->payment_method === 'bkash' ? 'MANUAL BKASH' : strtoupper($order->payment_method) }}@if($order->payment_id) (TrxID: {{ $order->payment_id }})@endif</p>
             </div>
         @endif
 

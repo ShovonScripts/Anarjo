@@ -61,6 +61,7 @@ class AboutSettings extends Component
             'about_hero_title' => $this->about_hero_title,
             'about_subtitle' => $this->about_subtitle,
             'about_content' => Purifier::clean($this->about_content),
+            'about_mission_heading' => $this->about_mission_heading,
             'about_mission' => Purifier::clean($this->about_mission),
             'about_vision' => Purifier::clean($this->about_vision),
             'about_vision_heading' => $this->about_vision_heading,

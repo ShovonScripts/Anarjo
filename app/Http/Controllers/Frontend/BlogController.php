@@ -20,11 +20,15 @@ class BlogController extends Controller
             });
         }
 
-        if ($category = request('category')) {
+        if (($category = request('category')) && $category !== 'all') {
             $query->whereHas('category', fn ($q) => $q->where('slug', $category));
         }
 
-        $blogs = $query->latest()->paginate(9);
+        if (($tag = request('tag')) && $tag !== 'all') {
+            $query->whereHas('tags', fn ($q) => $q->where('slug', $tag));
+        }
+
+        $blogs = $query->latest()->paginate(9)->withQueryString();
         $categories = BlogCategory::withCount(['blogs' => fn ($q) => $q->where('status', 'published')])
             ->get()
             ->filter(fn ($cat) => $cat->blogs_count > 0);

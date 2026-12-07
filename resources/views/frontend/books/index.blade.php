@@ -191,7 +191,9 @@
                                 Clear Filters
                             </a>
                         @endif
-                        <a href="{{ route('stationeries.index') }}" class="btn-outline">Browse Stationery</a>
+                        @if (stationeryEnabled())
+                            <a href="{{ route('stationeries.index') }}" class="btn-outline">Browse Stationery</a>
+                        @endif
                     </div>
                 </div>
             @endif

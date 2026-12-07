@@ -47,7 +47,7 @@
             @foreach($reviews as $review)
                 <div class="py-6 first:pt-0">
                     <div class="flex items-center gap-3 mb-2">
-                        <span class="w-8 h-8 bg-neutral-200 flex items-center justify-center text-xs font-bold">{{ substr($review->user->name, 0, 1) }}</span>
+                        <span class="w-8 h-8 bg-neutral-200 flex items-center justify-center text-xs font-bold">{{ mb_substr($review->user->name, 0, 1) }}</span>
                         <div>
                             <p class="text-sm font-semibold">{{ $review->user->name }}</p>
                             <div class="flex gap-0.5">

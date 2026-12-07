@@ -12,6 +12,6 @@ if (! function_exists('setting')) {
 if (! function_exists('stationeryEnabled')) {
     function stationeryEnabled(): bool
     {
-        return (bool) setting('stationery_enabled', true);
+        return filter_var(setting('stationery_enabled', true), FILTER_VALIDATE_BOOL);
     }
 }

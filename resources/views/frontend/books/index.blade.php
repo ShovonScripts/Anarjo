@@ -165,7 +165,7 @@
                         </select>
                     </div>
                 </div>
-                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4 reveal-stagger">
                     @foreach($books as $book)
                         <x-book-card :book="$book" />
                     @endforeach

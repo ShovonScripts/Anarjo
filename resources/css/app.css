@@ -28,6 +28,12 @@
 }
 
 @layer base {
+    :root {
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+        --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
     html {
         scroll-behavior: smooth;
         font-family: 'SolaimanLipi', 'Inter', sans-serif;
@@ -75,18 +81,18 @@
 
 @layer components {
     .btn-primary {
-        @apply inline-flex items-center justify-center bg-neutral-900 text-white px-6 py-3 text-sm font-semibold uppercase tracking-wider hover:bg-brand-600 active:scale-[0.98] transition-all duration-200;
-        will-change: transform, background-color;
+        @apply inline-flex items-center justify-center bg-neutral-900 text-white px-6 py-3 text-sm font-semibold uppercase tracking-wider hover:bg-brand-600 active:scale-[0.97];
+        transition: transform 150ms var(--ease-out), background-color 180ms ease, color 180ms ease;
     }
 
     .btn-outline {
-        @apply inline-flex items-center justify-center border-2 border-neutral-900 text-neutral-900 px-6 py-3 text-sm font-semibold uppercase tracking-wider hover:bg-neutral-900 hover:text-white active:scale-[0.98] transition-all duration-200;
-        will-change: transform, background-color;
+        @apply inline-flex items-center justify-center border-2 border-neutral-900 text-neutral-900 px-6 py-3 text-sm font-semibold uppercase tracking-wider hover:bg-neutral-900 hover:text-white active:scale-[0.97];
+        transition: transform 150ms var(--ease-out), background-color 180ms ease, color 180ms ease, border-color 180ms ease;
     }
 
     .btn-red {
-        @apply inline-flex items-center justify-center bg-brand-600 text-white px-6 py-3 text-sm font-semibold uppercase tracking-wider hover:bg-brand-700 active:scale-[0.98] transition-all duration-200;
-        will-change: transform, background-color;
+        @apply inline-flex items-center justify-center bg-brand-600 text-white px-6 py-3 text-sm font-semibold uppercase tracking-wider hover:bg-brand-700 active:scale-[0.97];
+        transition: transform 150ms var(--ease-out), background-color 180ms ease;
     }
 
     .btn-sm {
@@ -94,7 +100,8 @@
     }
 
     .btn-ghost {
-        @apply inline-flex items-center justify-center text-sm font-semibold uppercase tracking-wider text-neutral-600 hover:text-neutral-900 transition-colors duration-200;
+        @apply inline-flex items-center justify-center text-sm font-semibold uppercase tracking-wider text-neutral-600 hover:text-neutral-900 active:scale-[0.97];
+        transition: transform 150ms var(--ease-out), color 180ms ease;
     }
 
     .section-heading {
@@ -102,7 +109,8 @@
     }
 
     .nav-link {
-        @apply text-sm font-medium uppercase tracking-wider text-neutral-600 hover:text-neutral-900 transition-colors duration-200;
+        @apply text-sm font-medium uppercase tracking-wider text-neutral-600 hover:text-neutral-900;
+        transition: color 180ms ease;
     }
 
     .nav-link-active {
@@ -110,7 +118,8 @@
     }
 
     .input-field {
-        @apply w-full border border-neutral-300 bg-white px-4 py-3 text-sm text-neutral-900 placeholder-neutral-400 focus:border-neutral-900 focus:ring-0 focus:outline-none transition-colors duration-200;
+        @apply w-full border border-neutral-300 bg-white px-4 py-3 text-sm text-neutral-900 placeholder-neutral-400 focus:border-neutral-900 focus:ring-0 focus:outline-none;
+        transition: border-color 180ms ease, background-color 180ms ease;
     }
 
     .card {
@@ -118,13 +127,46 @@
     }
 
     .card-hover {
-        @apply border border-neutral-200 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:border-neutral-400 hover:shadow-[0_10px_25px_-5px_rgba(0,0,0,0.08)] transition-all duration-300;
+        @apply border border-neutral-200 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)];
         transform: translate3d(0, 0, 0);
         backface-visibility: hidden;
+        transition: transform 240ms var(--ease-out), box-shadow 240ms var(--ease-out), border-color 200ms ease;
     }
 
-    .card-hover:hover {
-        transform: translate3d(0, -3px, 0);
+    .card-hover:active {
+        transform: scale(0.985);
+    }
+
+    .cover-zoom {
+        transition: transform 420ms var(--ease-out);
+    }
+
+    .link-arrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .link-arrow .arrow-glyph {
+        display: inline-block;
+        transition: transform 180ms var(--ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .card-hover:hover {
+            border-color: rgb(163 163 163);
+            box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.1);
+            transform: translate3d(0, -3px, 0);
+        }
+
+        .group:hover .cover-zoom {
+            transform: scale(1.045);
+        }
+
+        .link-arrow:hover .arrow-glyph,
+        .group:hover .arrow-glyph {
+            transform: translate3d(3px, 0, 0);
+        }
     }
 
     .featured-books-swiper {
@@ -169,19 +211,15 @@
         mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
         -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
         contain: paint;
+        user-select: none;
     }
 
     .writers-marquee-track {
         display: flex;
         width: max-content;
-        animation: marquee 48s linear infinite;
         transform: translate3d(0, 0, 0);
         will-change: transform;
         backface-visibility: hidden;
-    }
-
-    .writers-marquee:hover .writers-marquee-track {
-        animation-play-state: paused;
     }
 
     .writers-marquee.dragging .writers-marquee-track {
@@ -190,10 +228,6 @@
 
     .writers-marquee.dragging {
         cursor: grabbing;
-    }
-
-    .writers-marquee.dragging .group {
-        pointer-events: none;
     }
 
     .branding-mobile-pagination.swiper-pagination-horizontal {
@@ -229,6 +263,18 @@
         }
         .ken-burns {
             animation: none;
+        }
+        .reveal,
+        .reveal-stagger > *,
+        .hero-enter {
+            opacity: 1 !important;
+            transform: none !important;
+            animation: none !important;
+            transition: opacity 180ms ease !important;
+        }
+        .cover-zoom,
+        .card-hover:hover {
+            transform: none !important;
         }
     }
 
@@ -272,11 +318,49 @@
         background: radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.55) 100%);
     }
 
-    /* Scroll reveal with natural cubic bezier */
+    /* Editorial entrance for above-the-fold hero elements */
+    @keyframes heroEnter {
+        from {
+            opacity: 0;
+            transform: translate3d(0, 12px, 0);
+        }
+        to {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+    }
+
+    .hero-enter {
+        opacity: 0;
+        animation: heroEnter 420ms var(--ease-out) forwards;
+    }
+
+    .hero-enter-1 { animation-delay: 0ms; }
+    .hero-enter-2 { animation-delay: 70ms; }
+    .hero-enter-3 { animation-delay: 140ms; }
+    .hero-enter-4 { animation-delay: 200ms; }
+
+    /* Subtle page settle after wire:navigate */
+    @keyframes pageEnter {
+        from {
+            opacity: 0;
+            transform: translate3d(0, 6px, 0);
+        }
+        to {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+    }
+
+    .page-enter {
+        animation: pageEnter 220ms var(--ease-out) both;
+    }
+
+    /* Scroll reveal with natural ease-out */
     .reveal {
         opacity: 0;
-        transform: translate3d(0, 20px, 0);
-        transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        transform: translate3d(0, 16px, 0);
+        transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
         will-change: opacity, transform;
     }
 
@@ -285,9 +369,31 @@
         transform: translate3d(0, 0, 0);
     }
 
+    /* Staggered grid children revealed sequentially */
+    .reveal-stagger > * {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+        transition: opacity 380ms var(--ease-out) var(--stagger-delay, 0ms),
+                    transform 380ms var(--ease-out) var(--stagger-delay, 0ms);
+    }
+
+    .reveal-stagger.revealed > * {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+
+    /* Tactile press helper for icon/pill buttons */
+    .press-scale {
+        transition: transform 140ms var(--ease-out), color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .press-scale:active {
+        transform: scale(0.96);
+    }
+
     /* Smooth transitions for interactive elements */
     .cart-item-enter {
-        animation: slideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        animation: slideIn 240ms var(--ease-out);
     }
 
     @keyframes slideIn {

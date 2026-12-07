@@ -3,7 +3,7 @@
     <a href="{{ route('books.show', $book->slug) }}" class="block">
         <div class="aspect-[3/4] bg-neutral-100 flex items-center justify-center overflow-hidden relative">
             @if($book->cover_image)
-                <img src="{{ asset('storage/' . $book->cover_image) }}" alt="{{ $book->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 will-change-transform" loading="lazy" decoding="async">
+                <img src="{{ asset('storage/' . $book->cover_image) }}" alt="{{ $book->title }}" class="w-full h-full object-cover cover-zoom will-change-transform" loading="lazy" decoding="async">
             @else
                 <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-neutral-100 to-neutral-200">
                     <x-icon name="book" class="w-8 h-8 text-neutral-300 mb-1" />

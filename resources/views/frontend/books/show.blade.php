@@ -34,13 +34,13 @@
                 </div>
 
                 {{-- 3D Realistic Book Display --}}
-                <div @click="lightbox = true" class="relative cursor-zoom-in w-full max-w-[280px] sm:max-w-[320px] aspect-[3/4] transition-transform duration-500 group-hover:scale-[1.02]">
+                <div @click="lightbox = true" class="relative cursor-zoom-in w-full max-w-[280px] sm:max-w-[320px] aspect-[3/4] press-scale">
                     <div class="w-full h-full bg-white shadow-[0_20px_40px_rgba(0,0,0,0.18),0_5px_15px_rgba(0,0,0,0.08)] border-r-2 border-neutral-300 overflow-hidden relative">
                         {{-- Book spine shadow overlay --}}
                         <div class="absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/20 via-black/5 to-transparent z-10 pointer-events-none"></div>
 
                         @if($book->cover_image)
-                            <img src="{{ asset('storage/' . $book->cover_image) }}" alt="{{ $book->title }}" class="w-full h-full object-cover" loading="eager" decoding="async">
+                            <img src="{{ asset('storage/' . $book->cover_image) }}" alt="{{ $book->title }}" class="w-full h-full object-cover cover-zoom" loading="eager" decoding="async">
                         @else
                             <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-neutral-700 to-neutral-800 text-white p-6 text-center">
                                 <x-icon name="book" class="w-12 h-12 text-white/40 mb-3" />
@@ -68,12 +68,24 @@
             </div>
 
             {{-- Fullscreen Image Lightbox --}}
-            <div x-show="lightbox" x-cloak x-transition.opacity.duration.300ms class="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4" @click="lightbox = false" @keydown.escape.window="lightbox = false">
-                <button @click="lightbox = false" class="absolute top-6 right-6 text-white/80 hover:text-white p-2 transition-colors" aria-label="Close image">
+            <div x-show="lightbox" x-cloak
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0"
+                 x-transition:enter-end="opacity-100"
+                 x-transition:leave="transition ease-out duration-150"
+                 x-transition:leave-start="opacity-100"
+                 x-transition:leave-end="opacity-0"
+                 class="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4" @click="lightbox = false" @keydown.escape.window="lightbox = false">
+                <button @click="lightbox = false" class="absolute top-6 right-6 text-white/80 hover:text-white p-2 press-scale" aria-label="Close image">
                     <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
                 @if($book->cover_image)
-                    <img src="{{ asset('storage/' . $book->cover_image) }}" alt="{{ $book->title }}" class="max-w-full max-h-[90vh] object-contain shadow-2xl" @click.stop>
+                    <img src="{{ asset('storage/' . $book->cover_image) }}" alt="{{ $book->title }}"
+                         x-show="lightbox"
+                         x-transition:enter="transition ease-out duration-200"
+                         x-transition:enter-start="opacity-0 scale-95"
+                         x-transition:enter-end="opacity-100 scale-100"
+                         class="max-w-full max-h-[90vh] object-contain shadow-2xl" @click.stop>
                 @endif
             </div>
         </div>

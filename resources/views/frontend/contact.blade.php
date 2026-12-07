@@ -5,9 +5,9 @@
 @section('content')
 <section class="border-b border-neutral-200 bg-neutral-900">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-28 md:py-36 text-center">
-        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-brand-400 mb-4">{{ setting('contact_label', 'Get in Touch') }}</p>
-        <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight text-white">{{ setting('contact_hero_title', 'Contact Us') }}</h1>
-        <p class="text-neutral-500 mt-4 max-w-xl mx-auto leading-relaxed">{{ setting('contact_subtitle', 'Have a question, feedback, or inquiry? We\'d love to hear from you.') }}</p>
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-brand-400 mb-4 hero-enter hero-enter-1">{{ setting('contact_label', 'Get in Touch') }}</p>
+        <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight text-white hero-enter hero-enter-2">{{ setting('contact_hero_title', 'Contact Us') }}</h1>
+        <p class="text-neutral-500 mt-4 max-w-xl mx-auto leading-relaxed hero-enter hero-enter-3">{{ setting('contact_subtitle', 'Have a question, feedback, or inquiry? We\'d love to hear from you.') }}</p>
     </div>
 </section>
 
@@ -59,19 +59,19 @@
                     <p class="text-sm font-semibold uppercase tracking-widest mb-4">Follow Us</p>
                     <div class="flex items-center gap-3">
                         @if (setting('social_facebook'))
-                            <a href="{{ setting('social_facebook') }}" target="_blank" class="w-10 h-10 border-2 border-black flex items-center justify-center hover:bg-black hover:text-white transition-colors text-sm font-bold">f</a>
+                            <a href="{{ setting('social_facebook') }}" target="_blank" class="w-10 h-10 border-2 border-black flex items-center justify-center hover:bg-black hover:text-white press-scale text-sm font-bold">f</a>
                         @endif
                         @if (setting('social_twitter'))
-                            <a href="{{ setting('social_twitter') }}" target="_blank" class="w-10 h-10 border-2 border-black flex items-center justify-center hover:bg-black hover:text-white transition-colors text-sm font-bold">X</a>
+                            <a href="{{ setting('social_twitter') }}" target="_blank" class="w-10 h-10 border-2 border-black flex items-center justify-center hover:bg-black hover:text-white press-scale text-sm font-bold">X</a>
                         @endif
                         @if (setting('social_instagram'))
-                            <a href="{{ setting('social_instagram') }}" target="_blank" class="w-10 h-10 border-2 border-black flex items-center justify-center hover:bg-black hover:text-white transition-colors text-sm font-bold">IG</a>
+                            <a href="{{ setting('social_instagram') }}" target="_blank" class="w-10 h-10 border-2 border-black flex items-center justify-center hover:bg-black hover:text-white press-scale text-sm font-bold">IG</a>
                         @endif
                         @if (setting('social_linkedin'))
-                            <a href="{{ setting('social_linkedin') }}" target="_blank" class="w-10 h-10 border-2 border-black flex items-center justify-center hover:bg-black hover:text-white transition-colors text-sm font-bold">in</a>
+                            <a href="{{ setting('social_linkedin') }}" target="_blank" class="w-10 h-10 border-2 border-black flex items-center justify-center hover:bg-black hover:text-white press-scale text-sm font-bold">in</a>
                         @endif
                         @if (setting('social_youtube'))
-                            <a href="{{ setting('social_youtube') }}" target="_blank" class="w-10 h-10 border-2 border-black flex items-center justify-center hover:bg-black hover:text-white transition-colors text-sm font-bold">YT</a>
+                            <a href="{{ setting('social_youtube') }}" target="_blank" class="w-10 h-10 border-2 border-black flex items-center justify-center hover:bg-black hover:text-white press-scale text-sm font-bold">YT</a>
                         @endif
                     </div>
                 </div>

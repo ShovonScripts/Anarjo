@@ -27,7 +27,7 @@
 
     {{-- Books Grid --}}
     @if($books->count())
-        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 reveal-stagger">
             @foreach($books as $book)
                 <x-book-card :book="$book" />
             @endforeach

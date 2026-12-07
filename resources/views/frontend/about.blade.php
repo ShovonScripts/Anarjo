@@ -8,18 +8,18 @@
         <div class="absolute -top-24 -right-24 w-80 h-80 bg-brand-600/20 rounded-full blur-3xl"></div>
         <div class="absolute -bottom-32 -left-24 w-80 h-80 bg-brand-600/10 rounded-full blur-3xl"></div>
         <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-28 md:py-36 text-center">
-            <div class="flex items-center justify-center gap-3 mb-5">
+            <div class="flex items-center justify-center gap-3 mb-5 hero-enter hero-enter-1">
                 <span class="w-10 h-px bg-brand-400/60"></span>
                 <p class="text-xs font-semibold uppercase tracking-[0.2em] text-brand-400">{{ setting('about_label', 'About Us') }}</p>
                 <span class="w-10 h-px bg-brand-400/60"></span>
             </div>
-            <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-tight text-white">
+            <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-tight text-white hero-enter hero-enter-2">
                 {{ setting('about_hero_title', 'We believe in the power of words') }}
             </h1>
             @if (setting('about_subtitle'))
-                <p class="text-neutral-400 mt-6 max-w-2xl mx-auto leading-relaxed text-base md:text-lg">{{ setting('about_subtitle') }}</p>
+                <p class="text-neutral-400 mt-6 max-w-2xl mx-auto leading-relaxed text-base md:text-lg hero-enter hero-enter-3">{{ setting('about_subtitle') }}</p>
             @endif
-            <div class="flex flex-wrap items-center justify-center gap-4 mt-10">
+            <div class="flex flex-wrap items-center justify-center gap-4 mt-10 hero-enter hero-enter-4">
                 <a href="{{ route('books.index') }}" class="btn-primary bg-white text-neutral-900 hover:bg-white/90">Explore Books</a>
                 <a href="{{ route('contact') }}" class="btn-outline border-white text-white hover:bg-white hover:text-neutral-900">Contact Us</a>
             </div>
@@ -111,17 +111,17 @@
     <section class="border-b border-neutral-200 bg-neutral-900 relative overflow-hidden">
         <div class="absolute -top-20 left-1/2 -translate-x-1/2 w-96 h-96 bg-brand-600/10 rounded-full blur-3xl"></div>
         <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-24">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-10 md:gap-8">
-                <div class="text-center reveal">
-                    <p class="text-5xl md:text-6xl font-extrabold tracking-tight text-white">{{ $stats['books'] ?? 0 }}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-10 md:gap-8 reveal-stagger">
+                <div class="text-center">
+                    <p class="text-5xl md:text-6xl font-extrabold tracking-tight text-white" data-count-to="{{ $stats['books'] ?? 0 }}">{{ $stats['books'] ?? 0 }}</p>
                     <p class="text-xs font-semibold uppercase tracking-widest text-brand-400 mt-2">Published Books</p>
                 </div>
-                <div class="text-center reveal">
-                    <p class="text-5xl md:text-6xl font-extrabold tracking-tight text-white">{{ $stats['authors'] ?? 0 }}</p>
+                <div class="text-center">
+                    <p class="text-5xl md:text-6xl font-extrabold tracking-tight text-white" data-count-to="{{ $stats['authors'] ?? 0 }}">{{ $stats['authors'] ?? 0 }}</p>
                     <p class="text-xs font-semibold uppercase tracking-widest text-brand-400 mt-2">Authors</p>
                 </div>
-                <div class="text-center reveal">
-                    <p class="text-5xl md:text-6xl font-extrabold tracking-tight text-white">{{ $stats['categories'] ?? 0 }}</p>
+                <div class="text-center">
+                    <p class="text-5xl md:text-6xl font-extrabold tracking-tight text-white" data-count-to="{{ $stats['categories'] ?? 0 }}">{{ $stats['categories'] ?? 0 }}</p>
                     <p class="text-xs font-semibold uppercase tracking-widest text-brand-400 mt-2">Categories</p>
                 </div>
             </div>

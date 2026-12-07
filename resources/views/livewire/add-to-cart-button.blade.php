@@ -12,8 +12,8 @@
 
 <div>
     @if($justAdded)
-        <div class="flex items-center gap-2">
-            <a href="{{ route('cart') }}" class="w-full {{ $size === 'lg' ? 'btn-primary text-sm py-3 px-6 tracking-wide' : 'inline-flex items-center justify-center bg-green-700 hover:bg-green-800 text-white text-[11px] sm:text-xs font-semibold uppercase tracking-tight sm:tracking-normal py-2 px-2.5 transition-all duration-200' }} uppercase justify-center whitespace-nowrap">
+        <div class="flex items-center gap-2 cart-item-enter">
+            <a href="{{ route('cart') }}" class="w-full press-scale {{ $size === 'lg' ? 'btn-primary text-sm py-3 px-6 tracking-wide' : 'inline-flex items-center justify-center bg-green-700 hover:bg-green-800 text-white text-[11px] sm:text-xs font-semibold uppercase tracking-tight sm:tracking-normal py-2 px-2.5' }} uppercase justify-center whitespace-nowrap">
                 <svg class="{{ $size === 'lg' ? 'w-4 h-4 mr-2' : 'w-3.5 h-3.5 mr-1.5 flex-shrink-0' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                 View Cart
             </a>
@@ -25,7 +25,7 @@
             </button>
         @else
             <div class="space-y-1.5">
-                <button wire:click="add" wire:loading.attr="disabled" class="w-full {{ $size === 'lg' ? 'btn-primary text-sm py-3 px-6 tracking-wide' : 'inline-flex items-center justify-center bg-neutral-900 text-white hover:bg-brand-600 text-[11px] sm:text-xs font-semibold uppercase tracking-tight sm:tracking-normal py-2 px-2.5 transition-all duration-200' }} uppercase disabled:opacity-50 whitespace-nowrap">
+                <button wire:click="add" wire:loading.attr="disabled" class="w-full press-scale {{ $size === 'lg' ? 'btn-primary text-sm py-3 px-6 tracking-wide' : 'inline-flex items-center justify-center bg-neutral-900 text-white hover:bg-brand-600 text-[11px] sm:text-xs font-semibold uppercase tracking-tight sm:tracking-normal py-2 px-2.5' }} uppercase disabled:opacity-50 whitespace-nowrap">
                     <span wire:loading.remove wire:target="add" class="inline-flex items-center {{ $size === 'lg' ? 'gap-2' : 'gap-1.5' }}">
                         <svg class="{{ $size === 'lg' ? 'w-4 h-4' : 'w-3.5 h-3.5 flex-shrink-0' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/></svg>
                         Add to Cart

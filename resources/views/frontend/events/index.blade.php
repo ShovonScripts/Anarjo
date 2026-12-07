@@ -6,11 +6,13 @@
 <x-breadcrumbs :items="[['label' => 'Events']]" />
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <h1 class="section-heading mb-12">Events & Media</h1>
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 reveal-stagger">
         @forelse($events as $event)
-            <a href="{{ route('events.show', $event->slug) }}" class="group border transition-colors block {{ $event->is_major ? 'border-yellow-400 bg-yellow-50 hover:border-yellow-500' : 'border-neutral-200 bg-white hover:border-black' }}">
+            <a href="{{ route('events.show', $event->slug) }}" class="group card-hover border block overflow-hidden {{ $event->is_major ? 'border-yellow-400 bg-yellow-50 hover:border-yellow-500' : 'border-neutral-200 bg-white hover:border-black' }}">
                 @if($event->image)
-                    <img src="{{ asset('storage/' . $event->image) }}" alt="{{ $event->title }}" class="w-full h-52 object-cover">
+                    <div class="h-52 overflow-hidden bg-neutral-100">
+                        <img src="{{ asset('storage/' . $event->image) }}" alt="{{ $event->title }}" class="w-full h-full object-cover cover-zoom">
+                    </div>
                 @endif
                 <div class="p-6">
                     <div class="flex items-center gap-2 mb-2">

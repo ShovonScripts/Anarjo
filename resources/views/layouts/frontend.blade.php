@@ -128,16 +128,36 @@
         </footer>
     </div>
 
+    {{-- Back to Top Button --}}
+    <button
+        x-data="{ visible: false }"
+        @scroll.window="visible = window.scrollY > 420"
+        x-show="visible"
+        x-cloak
+        x-transition:enter="transition ease-out duration-200"
+        x-transition:enter-start="opacity-0 translate-y-3 scale-95"
+        x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+        x-transition:leave="transition ease-out duration-150"
+        x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+        x-transition:leave-end="opacity-0 translate-y-3 scale-95"
+        @click="window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })"
+        aria-label="Back to top"
+        class="fixed bottom-6 left-6 z-40 w-10 h-10 bg-white/95 backdrop-blur border border-neutral-300 text-neutral-900 shadow-md flex items-center justify-center hover:bg-neutral-900 hover:text-white hover:border-neutral-900 press-scale"
+    >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="square" stroke-linejoin="miter" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
+    </button>
+
     {{-- Toast Notification --}}
-    <div x-data="{ show: false, message: '', type: 'default' }"
-         @notify.window="message = $event.detail.message; type = $event.detail.type || 'default'; show = true; setTimeout(() => show = false, 4000)"
+    <div x-data="{ show: false, message: '', type: 'default', timer: null }"
+         @notify.window="message = $event.detail.message; type = $event.detail.type || 'default'; show = true; clearTimeout(timer); timer = setTimeout(() => show = false, 4000)"
          x-show="show"
-         x-transition:enter="transition ease-out duration-300"
-         x-transition:enter-start="opacity-0 translate-y-4"
-         x-transition:enter-end="opacity-100 translate-y-0"
-         x-transition:leave="transition ease-in duration-200"
-         x-transition:leave-start="opacity-100 translate-y-0"
-         x-transition:leave-end="opacity-0 translate-y-4"
+         x-cloak
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0 translate-y-3 scale-95"
+         x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+         x-transition:leave="transition ease-out duration-150"
+         x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+         x-transition:leave-end="opacity-0 translate-y-3 scale-95"
          class="fixed bottom-6 right-6 z-50 max-w-sm">
         <div class="bg-black text-white px-5 py-3.5 shadow-2xl flex items-center gap-3">
             <template x-if="type === 'cart-added'">

@@ -8,12 +8,12 @@
     <h1 class="section-heading mb-10">Book Fair Editions</h1>
 
     @if($editions->count())
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 reveal-stagger">
             @foreach($editions as $edition)
-                <a href="{{ route('book-fair.show', $edition->slug) }}" class="group border-2 border-black bg-white hover:bg-black transition-colors duration-300">
+                <a href="{{ route('book-fair.show', $edition->slug) }}" class="group border-2 border-black bg-white hover:bg-black transition-colors duration-200 press-scale">
                     <div class="aspect-[16/9] bg-neutral-100 overflow-hidden">
                         @if($edition->image)
-                            <img src="{{ asset('storage/' . $edition->image) }}" alt="{{ $edition->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <img src="{{ asset('storage/' . $edition->image) }}" alt="{{ $edition->title }}" class="w-full h-full object-cover cover-zoom">
                         @else
                             <div class="w-full h-full flex items-center justify-center">
                                 <span class="text-3xl text-neutral-300">+</span>

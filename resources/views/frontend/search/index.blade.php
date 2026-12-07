@@ -28,7 +28,7 @@
             <h2 class="text-2xl font-bold tracking-tight">Books</h2>
             <a href="{{ route('books.index') }}?search={{ urlencode($query) }}" class="text-sm font-semibold uppercase tracking-wider text-black hover:text-brand-600 transition-colors">View All →</a>
         </div>
-        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 reveal-stagger">
             @foreach($books as $book)
                 <x-book-card :book="$book" />
             @endforeach
@@ -41,9 +41,9 @@
         <div class="flex items-baseline justify-between mb-8">
             <h2 class="text-2xl font-bold tracking-tight">Authors</h2>
         </div>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 reveal-stagger">
             @foreach($authors as $author)
-                <a href="{{ route('author.show', $author->slug) }}" class="group border-2 border-black p-6 text-center hover:bg-neutral-50 transition-colors">
+                <a href="{{ route('author.show', $author->slug) }}" class="group card-hover border-2 border-black p-6 text-center hover:bg-neutral-50">
                     <div class="w-20 h-20 mx-auto mb-4 overflow-hidden rounded-full border-2 border-black">
                         @if($author->photo)
                             <img src="{{ asset('storage/' . $author->photo) }}" alt="{{ $author->name }}" class="w-full h-full object-cover">

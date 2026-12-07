@@ -29,12 +29,12 @@
                 </p>
             @endif
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-0 border-t border-l border-neutral-200">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-0 border-t border-l border-neutral-200 reveal-stagger">
                 @forelse($blogs as $blog)
-                    <a href="{{ route('blog.show', $blog->slug) }}" class="group border-r border-b border-neutral-200 hover:bg-black transition-colors duration-300 {{ $blog->featured_image ? 'p-0' : 'p-8' }}">
+                    <a href="{{ route('blog.show', $blog->slug) }}" class="group border-r border-b border-neutral-200 hover:bg-black transition-colors duration-200 press-scale {{ $blog->featured_image ? 'p-0' : 'p-8' }}">
                         @if($blog->featured_image)
                             <div class="h-48 overflow-hidden">
-                                <img src="{{ asset('storage/' . $blog->featured_image) }}" alt="{{ $blog->title }}" class="w-full h-full object-cover group-hover:opacity-90 transition-opacity">
+                                <img src="{{ asset('storage/' . $blog->featured_image) }}" alt="{{ $blog->title }}" class="w-full h-full object-cover cover-zoom group-hover:opacity-90">
                             </div>
                             <div class="p-8">
                                 <p class="text-xs uppercase tracking-widest text-neutral-400 mb-3 group-hover:text-neutral-500">{{ $blog->published_at?->format('M d, Y') }}</p>

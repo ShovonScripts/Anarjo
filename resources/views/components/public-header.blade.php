@@ -13,7 +13,7 @@
         // Ignore if database tables are not yet migrated
     }
 @endphp
-<div x-data="{ mobileMenu: false, dropdowns: { books: false, stationery: false, blog: false, more: false } }">
+<div x-data="{ mobileMenu: false, scrolled: false, dropdowns: { books: false, stationery: false, blog: false, more: false } }" @scroll.window="scrolled = window.scrollY > 12">
     <div class="fixed top-0 left-0 right-0 z-40">
         {{-- Top Bar --}}
         <div class="bg-neutral-900 text-white text-xs uppercase tracking-widest h-8 flex items-center overflow-hidden">
@@ -24,7 +24,7 @@
         </div>
 
         {{-- Header --}}
-        <header class="bg-white/95 backdrop-blur-md border-b border-neutral-200/80 transition-shadow duration-300 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+        <header class="bg-white/95 backdrop-blur-md border-b border-neutral-200/80 transition-shadow duration-200" :class="scrolled ? 'shadow-[0_6px_24px_-8px_rgba(0,0,0,0.12)]' : 'shadow-[0_1px_3px_rgba(0,0,0,0.03)]'">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex justify-between items-center h-16">
                     <a href="{{ route('home') }}" class="flex items-center gap-3">
@@ -55,12 +55,12 @@
                             <div
                                 x-show="dropdowns.books"
                                 x-transition:enter="transition ease-out duration-150"
-                                x-transition:enter-start="opacity-0 transform -translate-y-1"
-                                x-transition:enter-end="opacity-100 transform translate-y-0"
-                                x-transition:leave="transition ease-in duration-100"
-                                x-transition:leave-start="opacity-100 transform translate-y-0"
-                                x-transition:leave-end="opacity-0 transform -translate-y-1"
-                                class="absolute left-0 top-full mt-2 w-64 bg-white border border-neutral-200 rounded-lg shadow-lg z-50 py-2"
+                                x-transition:enter-start="opacity-0 scale-[0.97] -translate-y-1"
+                                x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                x-transition:leave="transition ease-out duration-100"
+                                x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                x-transition:leave-end="opacity-0 scale-[0.97] -translate-y-1"
+                                class="origin-top-left absolute left-0 top-full mt-2 w-64 bg-white border border-neutral-200 rounded-lg shadow-lg z-50 py-2"
                                 @mouseenter="openDropdown('books')"
                                 @mouseleave="closeDropdown('books')"
                                 style="display: none;"
@@ -102,12 +102,12 @@
                             <div
                                 x-show="dropdowns.stationery"
                                 x-transition:enter="transition ease-out duration-150"
-                                x-transition:enter-start="opacity-0 transform -translate-y-1"
-                                x-transition:enter-end="opacity-100 transform translate-y-0"
-                                x-transition:leave="transition ease-in duration-100"
-                                x-transition:leave-start="opacity-100 transform translate-y-0"
-                                x-transition:leave-end="opacity-0 transform -translate-y-1"
-                                class="absolute left-0 top-full mt-2 w-56 bg-white border border-neutral-200 rounded-lg shadow-lg z-50 py-2"
+                                x-transition:enter-start="opacity-0 scale-[0.97] -translate-y-1"
+                                x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                x-transition:leave="transition ease-out duration-100"
+                                x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                x-transition:leave-end="opacity-0 scale-[0.97] -translate-y-1"
+                                class="origin-top-left absolute left-0 top-full mt-2 w-56 bg-white border border-neutral-200 rounded-lg shadow-lg z-50 py-2"
                                 @mouseenter="openDropdown('stationery')"
                                 @mouseleave="closeDropdown('stationery')"
                                 style="display: none;"
@@ -145,12 +145,12 @@
                             <div
                                 x-show="dropdowns.blog"
                                 x-transition:enter="transition ease-out duration-150"
-                                x-transition:enter-start="opacity-0 transform -translate-y-1"
-                                x-transition:enter-end="opacity-100 transform translate-y-0"
-                                x-transition:leave="transition ease-in duration-100"
-                                x-transition:leave-start="opacity-100 transform translate-y-0"
-                                x-transition:leave-end="opacity-0 transform -translate-y-1"
-                                class="absolute left-0 top-full mt-2 w-56 bg-white border border-neutral-200 rounded-lg shadow-lg z-50 py-2"
+                                x-transition:enter-start="opacity-0 scale-[0.97] -translate-y-1"
+                                x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                x-transition:leave="transition ease-out duration-100"
+                                x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                x-transition:leave-end="opacity-0 scale-[0.97] -translate-y-1"
+                                class="origin-top-left absolute left-0 top-full mt-2 w-56 bg-white border border-neutral-200 rounded-lg shadow-lg z-50 py-2"
                                 @mouseenter="openDropdown('blog')"
                                 @mouseleave="closeDropdown('blog')"
                                 style="display: none;"
@@ -181,12 +181,12 @@
                             <div
                                 x-show="dropdowns.more"
                                 x-transition:enter="transition ease-out duration-150"
-                                x-transition:enter-start="opacity-0 transform -translate-y-1"
-                                x-transition:enter-end="opacity-100 transform translate-y-0"
-                                x-transition:leave="transition ease-in duration-100"
-                                x-transition:leave-start="opacity-100 transform translate-y-0"
-                                x-transition:leave-end="opacity-0 transform -translate-y-1"
-                                class="absolute right-0 top-full mt-2 w-64 bg-white border border-neutral-200 rounded-lg shadow-lg z-50 py-2"
+                                x-transition:enter-start="opacity-0 scale-[0.97] -translate-y-1"
+                                x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                x-transition:leave="transition ease-out duration-100"
+                                x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                x-transition:leave-end="opacity-0 scale-[0.97] -translate-y-1"
+                                class="origin-top-right absolute right-0 top-full mt-2 w-64 bg-white border border-neutral-200 rounded-lg shadow-lg z-50 py-2"
                                 @mouseenter="openDropdown('more')"
                                 @mouseleave="closeDropdown('more')"
                                 style="display: none;"
@@ -209,7 +209,7 @@
                     {{-- Search & Actions --}}
                     <div class="hidden md:flex items-center gap-4">
                         <form method="GET" action="{{ route('search') }}" class="relative group">
-                            <input type="text" name="q" value="{{ request('q') }}" placeholder="Search..." class="w-36 lg:w-52 border border-neutral-300 bg-neutral-50/80 px-3 py-1.5 text-sm placeholder-neutral-400 focus:w-56 focus:border-neutral-900 focus:bg-white focus:ring-0 focus:outline-none transition-all duration-300">
+                            <input type="text" name="q" value="{{ request('q') }}" placeholder="Search..." class="w-36 lg:w-52 border border-neutral-300 bg-neutral-50/80 px-3 py-1.5 text-sm placeholder-neutral-400 focus:w-56 focus:border-neutral-900 focus:bg-white focus:ring-0 focus:outline-none transition-[width,border-color,background-color] duration-200">
                             <button type="submit" aria-label="Search" class="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-400 group-hover:text-neutral-900 transition-colors">
                                 <x-icon name="search" class="w-4 h-4" />
                             </button>
@@ -224,7 +224,15 @@
                                     <span class="hidden sm:inline">{{ auth()->user()->name }}</span>
                                     <x-icon name="chevron-down" class="w-4 h-4" x-bind:class="{ 'rotate-180': open }" />
                                 </button>
-                                <div x-show="open" class="absolute right-0 mt-2 w-48 bg-white border border-neutral-200 z-50">
+                                <div x-show="open"
+                                     x-cloak
+                                     x-transition:enter="transition ease-out duration-150"
+                                     x-transition:enter-start="opacity-0 scale-[0.97] -translate-y-1"
+                                     x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                     x-transition:leave="transition ease-out duration-100"
+                                     x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                     x-transition:leave-end="opacity-0 scale-[0.97] -translate-y-1"
+                                     class="origin-top-right absolute right-0 mt-2 w-48 bg-white border border-neutral-200 shadow-lg z-50">
                                     <a href="{{ route('profile') }}" class="block px-4 py-3 text-sm text-neutral-700 hover:bg-neutral-50 border-b border-neutral-200">Profile</a>
                                     <a href="{{ route('wishlist') }}" class="block px-4 py-3 text-sm text-neutral-700 hover:bg-neutral-50 border-b border-neutral-200">Wishlist</a>
                                     <a href="{{ route('orders.index') }}" class="block px-4 py-3 text-sm text-neutral-700 hover:bg-neutral-50 border-b border-neutral-200">Orders</a>

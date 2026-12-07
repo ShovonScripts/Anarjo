@@ -3,7 +3,7 @@
     <a href="{{ route('stationeries.show', $item->slug) }}" class="block">
         <div class="aspect-[1/1] bg-neutral-100 flex items-center justify-center overflow-hidden relative">
             @if($item->image)
-                <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 will-change-transform" loading="lazy" decoding="async">
+                <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->title }}" class="w-full h-full object-cover cover-zoom will-change-transform" loading="lazy" decoding="async">
             @else
                 <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-neutral-100 to-neutral-200">
                     <x-icon name="cog" class="w-10 h-10 text-neutral-300 mb-2" />

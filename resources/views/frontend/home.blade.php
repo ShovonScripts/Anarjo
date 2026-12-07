@@ -16,16 +16,16 @@
         <div class="absolute inset-0 vignette"></div>
         <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 md:py-36">
             <div class="max-w-4xl mx-auto text-center">
-                <h1 class="about-typewriter font-serif text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-tight mb-5 min-h-[1.15em]">
+                <h1 class="about-typewriter font-serif text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-tight mb-5 min-h-[1.15em] hero-enter hero-enter-1">
                     <span class="typed-text text-white" data-text="{{ setting('home_section_title', config('app.name')) }}">{{ setting('home_section_title', config('app.name')) }}</span><span class="typed-cursor text-brand-400" aria-hidden="true">|</span>
                 </h1>
-                <div class="mx-auto w-10 h-0.5 bg-brand-600 mb-8"></div>
+                <div class="mx-auto w-10 h-0.5 bg-brand-600 mb-8 hero-enter hero-enter-2"></div>
                 @if(setting('home_about_bangla'))
-                <div class="text-base sm:text-lg md:text-2xl font-light leading-relaxed text-white/90 max-w-3xl mx-auto prose-headings:text-white/90 prose-headings:font-light prose-a:text-brand-400 prose-strong:text-white/90">
+                <div class="text-base sm:text-lg md:text-2xl font-light leading-relaxed text-white/90 max-w-3xl mx-auto prose-headings:text-white/90 prose-headings:font-light prose-a:text-brand-400 prose-strong:text-white/90 hero-enter hero-enter-3">
                     {!! setting('home_about_bangla') !!}
                 </div>
                 @endif
-                <div class="flex flex-wrap items-center justify-center gap-4 mt-10">
+                <div class="flex flex-wrap items-center justify-center gap-4 mt-10 hero-enter hero-enter-4">
                     <a href="{{ route('about') }}" class="btn-primary bg-white text-neutral-900 hover:bg-white/90">About Us</a>
                     <a href="{{ route('books.index') }}" class="btn-outline border-white text-white hover:bg-white hover:text-neutral-900">Explore Books</a>
                 </div>
@@ -267,11 +267,11 @@
         {{-- Desktop: 4-up grid filling the space --}}
         <div class="hidden md:block">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 reveal-stagger">
                     @foreach($boxes as $box)
                         @if($box['link'])
-                            <a href="{{ $box['link'] }}" @if(str_starts_with($box['link'], 'http')) target="_blank" rel="noopener noreferrer" @endif class="group overflow-hidden bg-neutral-50" aria-label="{{ $box['title'] ?: 'Advertisement' }}">
-                                <img src="{{ asset('storage/' . $box['image']) }}" alt="{{ $box['title'] ?: 'Advertisement' }}" class="w-full h-auto object-contain transition-transform duration-500 group-hover:scale-[1.03]" loading="lazy">
+                            <a href="{{ $box['link'] }}" @if(str_starts_with($box['link'], 'http')) target="_blank" rel="noopener noreferrer" @endif class="group overflow-hidden bg-neutral-50 border border-neutral-200/80 press-scale" aria-label="{{ $box['title'] ?: 'Advertisement' }}">
+                                <img src="{{ asset('storage/' . $box['image']) }}" alt="{{ $box['title'] ?: 'Advertisement' }}" class="w-full h-auto object-contain cover-zoom" loading="lazy">
                             </a>
                         @else
                             <div class="overflow-hidden bg-neutral-50">
@@ -301,9 +301,9 @@
                         <p class="text-neutral-400 mt-2">{{ $currentFairEdition->tagline }}</p>
                     @endif
                 </div>
-                <a href="{{ route('book-fair.show', $currentFairEdition->slug) }}" class="text-sm font-semibold uppercase tracking-wider text-white hover:text-brand-400 transition-colors">View All →</a>
+                <a href="{{ route('book-fair.show', $currentFairEdition->slug) }}" class="link-arrow text-sm font-semibold uppercase tracking-wider text-white hover:text-brand-400 transition-colors">View All <span class="arrow-glyph">&rarr;</span></a>
             </div>
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6 reveal-stagger">
                 @foreach($fairEditionBooks as $book)
                     <x-book-card :book="$book" />
                 @endforeach
@@ -323,18 +323,18 @@
                         <button class="featured-prev w-10 h-10 border-2 border-neutral-900 flex items-center justify-center hover:bg-neutral-900 hover:text-white transition-colors text-lg font-bold" aria-label="Previous featured books">&larr;</button>
                         <button class="featured-next w-10 h-10 border-2 border-neutral-900 flex items-center justify-center hover:bg-neutral-900 hover:text-white transition-colors text-lg font-bold" aria-label="Next featured books">&rarr;</button>
                     </div>
-                    <a href="{{ route('books.index') }}" class="text-sm font-semibold uppercase tracking-wider text-neutral-900 hover:text-brand-600 transition-colors">View All →</a>
+                    <a href="{{ route('books.index') }}" class="link-arrow text-sm font-semibold uppercase tracking-wider text-neutral-900 hover:text-brand-600 transition-colors">View All <span class="arrow-glyph">&rarr;</span></a>
                 </div>
             </div>
             <div class="featured-books-swiper swiper" role="region" aria-roledescription="carousel" aria-label="Featured books carousel">
                 <div class="swiper-wrapper">
                     @foreach($featuredBooks as $book)
                         <div class="swiper-slide h-auto">
-                            <div class="border-2 border-neutral-900 bg-white h-full flex flex-col group hover:bg-neutral-50 transition-colors">
+                            <div class="border-2 border-neutral-900 bg-white h-full flex flex-col group hover:bg-neutral-50 transition-colors duration-200">
                                 <a href="{{ route('books.show', $book->slug) }}" class="block">
                                     <div class="aspect-[3/4] bg-neutral-100 overflow-hidden">
                                         @if($book->cover_image)
-                                            <img src="{{ asset('storage/' . $book->cover_image) }}" alt="{{ $book->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                            <img src="{{ asset('storage/' . $book->cover_image) }}" alt="{{ $book->title }}" class="w-full h-full object-cover cover-zoom">
                                         @else
                                             <div class="w-full h-full flex items-center justify-center">
                                                 <span class="text-3xl text-neutral-300">+</span>
@@ -384,19 +384,19 @@
                         <button class="popular-prev w-10 h-10 border-2 border-neutral-900 flex items-center justify-center hover:bg-neutral-900 hover:text-white transition-colors text-lg font-bold" aria-label="Previous popular books">&larr;</button>
                         <button class="popular-next w-10 h-10 border-2 border-neutral-900 flex items-center justify-center hover:bg-neutral-900 hover:text-white transition-colors text-lg font-bold" aria-label="Next popular books">&rarr;</button>
                     </div>
-                    <a href="{{ route('books.index') }}" class="text-sm font-semibold uppercase tracking-wider text-neutral-900 hover:text-brand-600 transition-colors">View All →</a>
+                    <a href="{{ route('books.index') }}" class="link-arrow text-sm font-semibold uppercase tracking-wider text-neutral-900 hover:text-brand-600 transition-colors">View All <span class="arrow-glyph">&rarr;</span></a>
                 </div>
             </div>
             <div class="popular-books-swiper swiper" role="region" aria-roledescription="carousel" aria-label="Popular books carousel">
                 <div class="swiper-wrapper">
                     @foreach($popularBooks as $book)
                         <div class="swiper-slide h-auto">
-                            <div class="border-2 border-neutral-900 bg-white h-full flex flex-col group hover:bg-neutral-50 transition-colors">
+                            <div class="border-2 border-neutral-900 bg-white h-full flex flex-col group hover:bg-neutral-50 transition-colors duration-200">
                                 <a href="{{ route('books.show', $book->slug) }}" class="block">
                                     <div class="aspect-[3/4] bg-neutral-100 overflow-hidden relative">
                                         <span class="absolute top-2 left-2 bg-neutral-900 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-1 z-10">{{ number_format($book->views) }} views</span>
                                         @if($book->cover_image)
-                                            <img src="{{ asset('storage/' . $book->cover_image) }}" alt="{{ $book->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                            <img src="{{ asset('storage/' . $book->cover_image) }}" alt="{{ $book->title }}" class="w-full h-full object-cover cover-zoom">
                                         @else
                                             <div class="w-full h-full flex items-center justify-center">
                                                 <span class="text-3xl text-neutral-300">+</span>
@@ -446,14 +446,14 @@
                         <button class="discounted-prev w-10 h-10 border-2 border-neutral-900 flex items-center justify-center hover:bg-neutral-900 hover:text-white transition-colors text-lg font-bold" aria-label="Previous discounted books">&larr;</button>
                         <button class="discounted-next w-10 h-10 border-2 border-neutral-900 flex items-center justify-center hover:bg-neutral-900 hover:text-white transition-colors text-lg font-bold" aria-label="Next discounted books">&rarr;</button>
                     </div>
-                    <a href="{{ route('books.index') }}" class="text-sm font-semibold uppercase tracking-wider text-neutral-900 hover:text-brand-600 transition-colors">View All →</a>
+                    <a href="{{ route('books.index') }}" class="link-arrow text-sm font-semibold uppercase tracking-wider text-neutral-900 hover:text-brand-600 transition-colors">View All <span class="arrow-glyph">&rarr;</span></a>
                 </div>
             </div>
             <div class="discounted-books-swiper swiper" role="region" aria-roledescription="carousel" aria-label="Discounted books carousel">
                 <div class="swiper-wrapper">
                     @foreach($discountedBooks as $book)
                         <div class="swiper-slide h-auto">
-                            <div class="border-2 border-neutral-900 bg-white h-full flex flex-col group hover:bg-neutral-50 transition-colors">
+                            <div class="border-2 border-neutral-900 bg-white h-full flex flex-col group hover:bg-neutral-50 transition-colors duration-200">
                                 <a href="{{ route('books.show', $book->slug) }}" class="block">
                                     <div class="aspect-[3/4] bg-neutral-100 overflow-hidden relative">
                                         @if($book->sale_price && $book->price > $book->sale_price)
@@ -461,7 +461,7 @@
                                             <span class="absolute top-2 left-2 bg-brand-600 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-1 z-10">{{ $discountPercent }}% OFF</span>
                                         @endif
                                         @if($book->cover_image)
-                                            <img src="{{ asset('storage/' . $book->cover_image) }}" alt="{{ $book->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                            <img src="{{ asset('storage/' . $book->cover_image) }}" alt="{{ $book->title }}" class="w-full h-full object-cover cover-zoom">
                                         @else
                                             <div class="w-full h-full flex items-center justify-center">
                                                 <span class="text-3xl text-neutral-300">+</span>
@@ -512,7 +512,7 @@
                 <div class="writers-marquee-track">
                     @for($copy = 1; $copy <= 2; $copy++)
                         @foreach($authors as $author)
-                            <a href="{{ route('author.show', $author->slug) }}" class="group block w-40 sm:w-52 mr-4 sm:mr-6 shrink-0 border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] hover:border-brand-400/60 transition-all duration-300 overflow-hidden">
+                            <a href="{{ route('author.show', $author->slug) }}" draggable="false" class="group block w-40 sm:w-52 mr-4 sm:mr-6 shrink-0 border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] hover:border-brand-400/60 transition-colors duration-300 overflow-hidden">
                                 <div class="aspect-square overflow-hidden relative">
                                     @if($author->photo)
                                         <img src="{{ asset('storage/' . $author->photo) }}" alt="{{ $author->name }}" class="w-full h-full object-cover grayscale group-hover:grayscale-0 scale-100 group-hover:scale-105 transition-all duration-500" loading="lazy">
@@ -542,9 +542,9 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
             <div class="flex items-baseline justify-between mb-8 md:mb-12">
                 <h2 class="section-heading">New Arrivals</h2>
-                <a href="{{ route('books.index') }}" class="text-sm font-semibold uppercase tracking-wider text-neutral-900 hover:text-brand-600 transition-colors">View All →</a>
+                <a href="{{ route('books.index') }}" class="link-arrow text-sm font-semibold uppercase tracking-wider text-neutral-900 hover:text-brand-600 transition-colors">View All <span class="arrow-glyph">&rarr;</span></a>
             </div>
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6 reveal-stagger">
                 @foreach($newArrivals as $book)
                     <x-book-card :book="$book" />
                 @endforeach
@@ -574,9 +574,9 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
             <div class="flex items-baseline justify-between mb-8 md:mb-12">
                 <h2 class="section-heading">Latest from the Blog</h2>
-                <a href="{{ route('blog.index') }}" class="text-sm font-semibold uppercase tracking-wider text-neutral-900 hover:text-brand-600 transition-colors">All Posts →</a>
+                <a href="{{ route('blog.index') }}" class="link-arrow text-sm font-semibold uppercase tracking-wider text-neutral-900 hover:text-brand-600 transition-colors">All Posts <span class="arrow-glyph">&rarr;</span></a>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-0 border-t border-l border-neutral-200">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-0 border-t border-l border-neutral-200 reveal-stagger">
                 @foreach($latestBlogs as $blog)
                     <a href="{{ route('blog.show', $blog->slug) }}" class="group border-r border-b border-neutral-200 p-6 md:p-8 hover:bg-neutral-900 transition-colors duration-300">
                         <p class="text-xs uppercase tracking-widest text-neutral-400 mb-3">{{ $blog->published_at?->format('M d, Y') }}</p>

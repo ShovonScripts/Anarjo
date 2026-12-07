@@ -108,7 +108,7 @@
                         </select>
                     </div>
                 </div>
-                <div class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 reveal-stagger">
                     @foreach($items as $item)
                         <x-stationery-card :item="$item" />
                     @endforeach

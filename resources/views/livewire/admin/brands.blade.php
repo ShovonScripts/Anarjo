@@ -24,7 +24,7 @@
             </thead>
             <tbody class="divide-y divide-neutral-200">
                 @forelse($brands as $brand)
-                    <tr class="hover:bg-neutral-50 transition-colors">
+                    <tr wire:key="brand-{{ $brand->id }}" class="hover:bg-neutral-50 transition-colors">
                         <td class="px-4 py-3 text-sm font-medium">{{ $brand->name }}</td>
                         <td class="px-4 py-3 text-sm">
                             <span class="text-xs font-semibold uppercase tracking-wider {{ $brand->status === 'active' ? 'text-brand-600' : 'text-neutral-400' }}">
@@ -62,7 +62,9 @@
                     <label class="block text-xs font-semibold uppercase tracking-widest mb-2">Logo</label>
                     @if($logo)
                         <div class="mb-2">
-                            <img src="{{ $logo->temporaryUrl() }}" class="h-20 w-20 object-cover border border-neutral-200">
+                            @if($logo->isPreviewable())
+                                <img src="{{ $logo->temporaryUrl() }}" class="h-20 w-20 object-cover border border-neutral-200">
+                            @endif
                             <button type="button" wire:click="$set('logo', null)" class="text-xs text-brand-600 mt-1 block">Remove</button>
                         </div>
                     @elseif($existing_logo)
@@ -72,7 +74,8 @@
                         </div>
                     @endif
                     <input type="file" wire:model="logo" accept="image/*" class="block w-full text-sm text-neutral-500 file:mr-4 file:py-2 file:px-4 file:border file:border-neutral-300 file:text-sm file:font-semibold file:bg-white file:text-black hover:file:bg-neutral-50">
-                    @error('logo') <span class="text-xs text-brand-600 mt-1">{{ $message }}</span> @enderror
+                    <div wire:loading wire:target="logo" class="text-xs text-neutral-500 mt-1">Uploading logo...</div>
+                    @error('logo') <span class="text-xs text-brand-600 mt-1 block">{{ $message }}</span> @enderror
                 </div>
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-widest mb-2">Status</label>
@@ -80,10 +83,11 @@
                         <option value="active">Active</option>
                         <option value="inactive">Inactive</option>
                     </select>
+                    @error('status') <span class="text-xs text-brand-600 mt-1 block">{{ $message }}</span> @enderror
                 </div>
                 <div class="flex justify-end gap-3 pt-4 border-t border-neutral-200">
                     <button type="button" wire:click="$set('isOpen', false)" class="btn-outline btn-sm">Cancel</button>
-                    <button type="submit" class="btn-primary btn-sm">{{ $brand_id ? 'Update' : 'Save' }}</button>
+                    <button type="submit" wire:loading.attr="disabled" wire:target="store,logo" class="btn-primary btn-sm">{{ $brand_id ? 'Update' : 'Save' }}</button>
                 </div>
             </form>
         </div>

@@ -27,7 +27,7 @@
             </thead>
             <tbody class="divide-y divide-neutral-200">
                 @forelse($editions as $edition)
-                    <tr class="hover:bg-neutral-50 transition-colors">
+                    <tr wire:key="edition-{{ $edition->id }}" class="hover:bg-neutral-50 transition-colors">
                         <td class="px-4 py-3 text-sm font-medium">{{ $edition->title }}</td>
                         <td class="px-4 py-3 text-sm text-neutral-600">
                             {{ $edition->start_date?->format('M d, Y') ?? '—' }}
@@ -94,10 +94,22 @@
 
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-widest mb-2">Image</label>
-                    <input wire:model="image" type="file" accept="image/*" class="w-full text-sm">
-                    @if($existing_image && !$image)
-                        <p class="text-xs text-neutral-500 mt-1">Current: {{ $existing_image }}</p>
+                    @if($image)
+                        <div class="mb-2">
+                            @if($image->isPreviewable())
+                                <img src="{{ $image->temporaryUrl() }}" class="h-20 w-20 object-cover border border-neutral-200">
+                            @endif
+                            <button type="button" wire:click="$set('image', null)" class="text-xs text-brand-600 mt-1 block">Remove</button>
+                        </div>
+                    @elseif($existing_image)
+                        <div class="mb-2">
+                            <img src="{{ asset('storage/' . $existing_image) }}" class="h-20 w-20 object-cover border border-neutral-200">
+                            <button type="button" wire:click="$set('existing_image', null)" class="text-xs text-brand-600 mt-1 block">Remove</button>
+                        </div>
                     @endif
+                    <input wire:model="image" type="file" accept="image/*" class="w-full text-sm">
+                    <div wire:loading wire:target="image" class="text-xs text-neutral-500 mt-1">Uploading image...</div>
+                    @error('image') <span class="text-xs text-brand-600 mt-1 block">{{ $message }}</span> @enderror
                 </div>
 
                 <div>
@@ -113,11 +125,12 @@
                         <option value="draft">Draft</option>
                         <option value="published">Published</option>
                     </select>
+                    @error('status') <span class="text-xs text-brand-600 mt-1 block">{{ $message }}</span> @enderror
                 </div>
 
                 <div class="flex justify-end gap-3 pt-4 border-t border-neutral-200">
                     <button type="button" wire:click="$set('isOpen', false)" class="btn-outline btn-sm">Cancel</button>
-                    <button type="submit" class="btn-primary btn-sm">{{ $edition_id ? 'Update' : 'Save' }}</button>
+                    <button type="submit" wire:loading.attr="disabled" wire:target="store,image" class="btn-primary btn-sm">{{ $edition_id ? 'Update' : 'Save' }}</button>
                 </div>
             </form>
         </div>

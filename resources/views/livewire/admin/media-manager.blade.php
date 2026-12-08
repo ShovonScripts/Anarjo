@@ -41,7 +41,7 @@
     {{-- Grid --}}
     <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
         @forelse($allMedia as $media)
-            <div class="group border border-neutral-200 bg-white hover:border-black transition-colors relative">
+            <div wire:key="media-{{ $media->id }}" class="group border border-neutral-200 bg-white hover:border-black transition-colors relative">
                 <div class="aspect-square overflow-hidden bg-neutral-100 flex items-center justify-center">
                     @if($media->isImage())
                         <img src="{{ $media->url() }}" alt="{{ $media->name }}" class="w-full h-full object-cover">

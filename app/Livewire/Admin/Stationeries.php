@@ -2,17 +2,17 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\GeneratesUniqueSlug;
 use App\Livewire\Concerns\UploadsMedia;
 use App\Models\Brand;
 use App\Models\Stationery;
-use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
 class Stationeries extends Component
 {
-    use UploadsMedia, WithFileUploads, WithPagination;
+    use GeneratesUniqueSlug, UploadsMedia, WithFileUploads, WithPagination;
 
     public $stationery_id;
 
@@ -55,6 +55,11 @@ class Stationeries extends Component
         ];
     }
 
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
+
     public function render()
     {
         $items = Stationery::with('brand')
@@ -72,12 +77,16 @@ class Stationeries extends Component
 
     public function create()
     {
+        $this->resetValidation();
         $this->resetInputFields();
         $this->isOpen = true;
     }
 
     public function edit($id)
     {
+        $this->resetValidation();
+        $this->new_image = null;
+
         $item = Stationery::findOrFail($id);
         $this->stationery_id = $item->id;
         $this->title = $item->title;
@@ -87,41 +96,77 @@ class Stationeries extends Component
         $this->sale_price = $item->sale_price;
         $this->stock = $item->stock;
         $this->image = $item->image;
-        $this->featured = $item->featured;
+        $this->featured = (bool) $item->featured;
         $this->status = $item->status;
         $this->isOpen = true;
     }
 
     public function store()
     {
+        $this->normalizeNullableInputs();
         $this->validate();
 
         $data = $this->except([
             'stationery_id', 'image', 'new_image', 'isOpen', 'search',
         ]);
 
+        // Ensure MySQL non-nullable numeric/boolean columns always receive valid typed values.
+        $data['price'] = (float) $data['price'];
+        $data['stock'] = (int) $data['stock'];
+        $data['featured'] = (bool) ($data['featured'] ?? false);
+
         if ($this->new_image) {
             $data['image'] = $this->storeMedia($this->new_image, 'stationeries');
+        } elseif ($this->stationery_id && ! $this->image) {
+            $data['image'] = null;
         }
 
-        $slug = Str::slug($this->title);
-        $existing = Stationery::where('slug', $slug)->where('id', '!=', $this->stationery_id)->exists();
-        if ($existing) {
-            $slug .= '-'.Str::random(4);
-        }
-        $data['slug'] = $slug;
+        $data['slug'] = $this->generateUniqueSlug(
+            Stationery::class,
+            $this->title,
+            $this->stationery_id ? (int) $this->stationery_id : null,
+            'stationery'
+        );
 
         Stationery::updateOrCreate(['id' => $this->stationery_id], $data);
 
         session()->flash('message', $this->stationery_id ? 'Stationery updated.' : 'Stationery created.');
         $this->resetInputFields();
+        $this->resetValidation();
         $this->isOpen = false;
+    }
+
+    public function removeImage(): void
+    {
+        $this->new_image = null;
+        $this->image = null;
     }
 
     public function delete($id)
     {
-        Stationery::find($id)?->delete();
+        $item = Stationery::find($id);
+        if (! $item) {
+            return;
+        }
+
+        $item->delete();
+
+        if ((int) $this->stationery_id === (int) $id) {
+            $this->resetInputFields();
+            $this->resetValidation();
+            $this->isOpen = false;
+        }
+
         session()->flash('message', 'Stationery deleted.');
+    }
+
+    private function normalizeNullableInputs(): void
+    {
+        foreach (['brand_id', 'sale_price', 'description'] as $field) {
+            if ($this->$field === '') {
+                $this->$field = null;
+            }
+        }
     }
 
     private function resetInputFields()
@@ -129,7 +174,7 @@ class Stationeries extends Component
         $this->stationery_id = null;
         $this->title = '';
         $this->brand_id = null;
-        $this->description = '';
+        $this->description = null;
         $this->price = 0;
         $this->sale_price = null;
         $this->stock = 0;

@@ -33,7 +33,11 @@
                 @forelse($reviews as $review)
                     <tr class="hover:bg-neutral-50 transition-colors">
                         <td class="px-5 py-4">
-                            <a href="{{ route('books.show', $review->book->slug) }}" target="_blank" class="font-semibold hover:text-brand-600 transition-colors">{{ $review->book->title }}</a>
+                            @if($review->book)
+                                <a href="{{ route('books.show', $review->book->slug) }}" target="_blank" class="font-semibold hover:text-brand-600 transition-colors">{{ $review->book->title }}</a>
+                            @else
+                                <span class="text-neutral-400">Deleted Book</span>
+                            @endif
                         </td>
                         <td class="px-5 py-4 text-neutral-600">{{ $review->user?->name ?? 'Deleted' }}</td>
                         <td class="px-5 py-4">

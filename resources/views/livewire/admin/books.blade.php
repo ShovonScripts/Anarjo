@@ -190,10 +190,19 @@
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-widest mb-2">Cover Image</label>
                     <input wire:model="new_cover_image" type="file" accept="image/*" class="w-full text-sm">
-                    @if($cover_image && !$new_cover_image)
+                    <div wire:loading wire:target="new_cover_image" class="text-xs text-neutral-500 mt-1">Uploading cover image...</div>
+                    @if($new_cover_image)
+                        <div class="mt-2 flex items-center gap-3">
+                            @if($new_cover_image->isPreviewable())
+                                <img src="{{ $new_cover_image->temporaryUrl() }}" alt="New cover preview" class="h-14 w-10 object-cover border border-neutral-200">
+                            @endif
+                            <button type="button" wire:click="removeCoverImage" class="text-xs font-semibold text-brand-600 hover:text-brand-700">Remove</button>
+                        </div>
+                    @elseif($cover_image)
                         <div class="mt-2 flex items-center gap-3">
                             <img src="{{ asset('storage/' . $cover_image) }}" alt="Current cover" class="h-14 w-10 object-cover border border-neutral-200">
-                            <p class="text-xs text-neutral-500">Current: {{ $cover_image }}</p>
+                            <p class="text-xs text-neutral-500 truncate max-w-xs">Current: {{ $cover_image }}</p>
+                            <button type="button" wire:click="removeCoverImage" class="text-xs font-semibold text-brand-600 hover:text-brand-700">Remove</button>
                         </div>
                     @endif
                     @error('new_cover_image') <span class="text-xs text-brand-600 mt-1 block">{{ $message }}</span> @enderror
@@ -202,8 +211,17 @@
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-widest mb-2">Preview PDF</label>
                     <input wire:model="new_preview_pdf" type="file" accept=".pdf" class="w-full text-sm">
-                    @if($preview_pdf && !$new_preview_pdf)
-                        <p class="text-xs text-neutral-500 mt-1">Current: {{ $preview_pdf }}</p>
+                    <div wire:loading wire:target="new_preview_pdf" class="text-xs text-neutral-500 mt-1">Uploading PDF...</div>
+                    @if($new_preview_pdf)
+                        <div class="mt-2 flex items-center gap-3">
+                            <p class="text-xs text-neutral-600">Selected: {{ $new_preview_pdf->getClientOriginalName() }}</p>
+                            <button type="button" wire:click="removePreviewPdf" class="text-xs font-semibold text-brand-600 hover:text-brand-700">Remove</button>
+                        </div>
+                    @elseif($preview_pdf)
+                        <div class="mt-2 flex items-center gap-3">
+                            <p class="text-xs text-neutral-500 truncate max-w-xs">Current: {{ $preview_pdf }}</p>
+                            <button type="button" wire:click="removePreviewPdf" class="text-xs font-semibold text-brand-600 hover:text-brand-700">Remove</button>
+                        </div>
                     @endif
                     @error('new_preview_pdf') <span class="text-xs text-brand-600 mt-1 block">{{ $message }}</span> @enderror
                 </div>
@@ -239,7 +257,7 @@
 
                 <div class="flex justify-end gap-3 pt-4 border-t border-neutral-200">
                     <button type="button" wire:click="$set('isOpen', false)" class="btn-outline btn-sm">Cancel</button>
-                    <button type="submit" wire:loading.attr="disabled" class="btn-primary btn-sm">{{ $book_id ? 'Update' : 'Save' }}</button>
+                    <button type="submit" wire:loading.attr="disabled" wire:target="store,new_cover_image,new_preview_pdf" class="btn-primary btn-sm">{{ $book_id ? 'Update' : 'Save' }}</button>
                 </div>
             </form>
         </div>

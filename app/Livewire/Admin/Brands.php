@@ -2,16 +2,16 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\GeneratesUniqueSlug;
 use App\Livewire\Concerns\UploadsMedia;
 use App\Models\Brand;
-use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
 class Brands extends Component
 {
-    use UploadsMedia, WithFileUploads, WithPagination;
+    use GeneratesUniqueSlug, UploadsMedia, WithFileUploads, WithPagination;
 
     public $brand_id;
 
@@ -39,6 +39,11 @@ class Brands extends Component
         ];
     }
 
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
+
     public function render()
     {
         $brands = Brand::where('name', 'like', '%'.$this->search.'%')
@@ -51,12 +56,16 @@ class Brands extends Component
 
     public function create()
     {
+        $this->resetValidation();
         $this->resetInput();
         $this->isOpen = true;
     }
 
     public function edit($id)
     {
+        $this->resetValidation();
+        $this->logo = null;
+
         $brand = Brand::findOrFail($id);
         $this->brand_id = $brand->id;
         $this->name = $brand->name;
@@ -68,11 +77,21 @@ class Brands extends Component
 
     public function store()
     {
+        if ($this->description === '') {
+            $this->description = null;
+        }
+
         $this->validate();
 
         $data = [
             'name' => $this->name,
-            'slug' => Str::slug($this->name),
+            'slug' => $this->generateUniqueSlug(
+                Brand::class,
+                $this->name,
+                $this->brand_id ? (int) $this->brand_id : null,
+                'brand',
+                'name'
+            ),
             'description' => $this->description,
             'status' => $this->status,
         ];
@@ -87,12 +106,25 @@ class Brands extends Component
 
         session()->flash('message', $this->brand_id ? 'Brand updated.' : 'Brand created.');
         $this->resetInput();
+        $this->resetValidation();
         $this->isOpen = false;
     }
 
     public function delete($id)
     {
-        Brand::find($id)?->delete();
+        $brand = Brand::find($id);
+        if (! $brand) {
+            return;
+        }
+
+        $brand->delete();
+
+        if ((int) $this->brand_id === (int) $id) {
+            $this->resetInput();
+            $this->resetValidation();
+            $this->isOpen = false;
+        }
+
         session()->flash('message', 'Brand deleted.');
     }
 

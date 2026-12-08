@@ -27,7 +27,7 @@
             </thead>
             <tbody class="divide-y divide-neutral-200">
                 @forelse($items as $item)
-                    <tr class="hover:bg-neutral-50 transition-colors">
+                    <tr wire:key="stationery-{{ $item->id }}" class="hover:bg-neutral-50 transition-colors">
                         <td class="px-4 py-3 text-sm">{{ $item->title }}</td>
                         <td class="px-4 py-3 text-sm text-neutral-600">{{ $item->brand?->name ?? '-' }}</td>
                         <td class="px-4 py-3 text-sm font-semibold">৳{{ number_format($item->sale_price ?? $item->price) }}</td>
@@ -52,16 +52,22 @@
 
     {{-- Modal --}}
     @if($isOpen)
-    <div class="fixed inset-0 bg-black/60 z-50 flex items-start justify-center pt-10 overflow-y-auto">
+    <div class="fixed inset-0 bg-black/60 z-50 flex items-start justify-center pt-10 pb-10 overflow-y-auto">
         <div class="bg-white border border-black w-full max-w-xl mx-4 p-8">
             <h3 class="text-lg font-bold tracking-tight mb-6">{{ $stationery_id ? 'Edit Stationery' : 'Add Stationery' }}</h3>
 
+            @if($errors->any())
+                <div class="border border-brand-200 bg-brand-50 text-brand-700 px-4 py-3 mb-5 text-xs">
+                    Please fix the highlighted fields before saving.
+                </div>
+            @endif
+
             <form wire:submit="store" class="space-y-5">
-                <div class="grid grid-cols-2 gap-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
                         <label class="block text-xs font-semibold uppercase tracking-widest mb-2">Title</label>
                         <input wire:model="title" class="input-field">
-                        @error('title') <span class="text-xs text-brand-600 mt-1">{{ $message }}</span> @enderror
+                        @error('title') <span class="text-xs text-brand-600 mt-1 block">{{ $message }}</span> @enderror
                     </div>
                     <div>
                         <label class="block text-xs font-semibold uppercase tracking-widest mb-2">Brand</label>
@@ -71,33 +77,50 @@
                                 <option value="{{ $brand->id }}">{{ $brand->name }}</option>
                             @endforeach
                         </select>
+                        @error('brand_id') <span class="text-xs text-brand-600 mt-1 block">{{ $message }}</span> @enderror
                     </div>
                     <div>
                         <label class="block text-xs font-semibold uppercase tracking-widest mb-2">Price</label>
                         <input wire:model="price" type="number" step="0.01" class="input-field">
-                        @error('price') <span class="text-xs text-brand-600 mt-1">{{ $message }}</span> @enderror
+                        @error('price') <span class="text-xs text-brand-600 mt-1 block">{{ $message }}</span> @enderror
                     </div>
                     <div>
                         <label class="block text-xs font-semibold uppercase tracking-widest mb-2">Sale Price</label>
                         <input wire:model="sale_price" type="number" step="0.01" class="input-field">
+                        @error('sale_price') <span class="text-xs text-brand-600 mt-1 block">{{ $message }}</span> @enderror
                     </div>
                     <div>
                         <label class="block text-xs font-semibold uppercase tracking-widest mb-2">Stock</label>
                         <input wire:model="stock" type="number" class="input-field">
+                        @error('stock') <span class="text-xs text-brand-600 mt-1 block">{{ $message }}</span> @enderror
                     </div>
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-widest mb-2">Description</label>
                     <textarea wire:model="description" rows="3" class="input-field"></textarea>
+                    @error('description') <span class="text-xs text-brand-600 mt-1 block">{{ $message }}</span> @enderror
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-widest mb-2">Image</label>
                     <input wire:model="new_image" type="file" accept="image/*" class="w-full text-sm">
-                    @if($image && !$new_image)
-                        <p class="text-xs text-neutral-500 mt-1">Current: {{ $image }}</p>
+                    <div wire:loading wire:target="new_image" class="text-xs text-neutral-500 mt-1">Uploading image...</div>
+                    @if($new_image)
+                        <div class="mt-2 flex items-center gap-3">
+                            @if($new_image->isPreviewable())
+                                <img src="{{ $new_image->temporaryUrl() }}" alt="New image preview" class="h-14 w-14 object-cover border border-neutral-200">
+                            @endif
+                            <button type="button" wire:click="removeImage" class="text-xs font-semibold text-brand-600 hover:text-brand-700">Remove</button>
+                        </div>
+                    @elseif($image)
+                        <div class="mt-2 flex items-center gap-3">
+                            <img src="{{ asset('storage/' . $image) }}" alt="Current image" class="h-14 w-14 object-cover border border-neutral-200">
+                            <p class="text-xs text-neutral-500 truncate max-w-xs">Current: {{ $image }}</p>
+                            <button type="button" wire:click="removeImage" class="text-xs font-semibold text-brand-600 hover:text-brand-700">Remove</button>
+                        </div>
                     @endif
+                    @error('new_image') <span class="text-xs text-brand-600 mt-1 block">{{ $message }}</span> @enderror
                 </div>
 
                 <div class="flex flex-wrap gap-6">
@@ -114,11 +137,12 @@
                         <option value="published">Published</option>
                         <option value="archived">Archived</option>
                     </select>
+                    @error('status') <span class="text-xs text-brand-600 mt-1 block">{{ $message }}</span> @enderror
                 </div>
 
                 <div class="flex justify-end gap-3 pt-4 border-t border-neutral-200">
                     <button type="button" wire:click="$set('isOpen', false)" class="btn-outline btn-sm">Cancel</button>
-                    <button type="submit" class="btn-primary btn-sm">{{ $stationery_id ? 'Update' : 'Save' }}</button>
+                    <button type="submit" wire:loading.attr="disabled" wire:target="store,new_image" class="btn-primary btn-sm">{{ $stationery_id ? 'Update' : 'Save' }}</button>
                 </div>
             </form>
         </div>

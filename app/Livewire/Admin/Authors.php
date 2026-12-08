@@ -2,16 +2,16 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\GeneratesUniqueSlug;
 use App\Livewire\Concerns\UploadsMedia;
 use App\Models\Author;
-use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
 class Authors extends Component
 {
-    use UploadsMedia, WithFileUploads, WithPagination;
+    use GeneratesUniqueSlug, UploadsMedia, WithFileUploads, WithPagination;
 
     public $author_id;
 
@@ -39,6 +39,11 @@ class Authors extends Component
         ];
     }
 
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
+
     public function render()
     {
         $authors = Author::where('name', 'like', '%'.$this->search.'%')
@@ -51,12 +56,16 @@ class Authors extends Component
 
     public function create()
     {
+        $this->resetValidation();
         $this->resetInput();
         $this->isOpen = true;
     }
 
     public function edit($id)
     {
+        $this->resetValidation();
+        $this->photo = null;
+
         $author = Author::findOrFail($id);
         $this->author_id = $author->id;
         $this->name = $author->name;
@@ -68,11 +77,21 @@ class Authors extends Component
 
     public function store()
     {
+        if ($this->bio === '') {
+            $this->bio = null;
+        }
+
         $this->validate();
 
         $data = [
             'name' => $this->name,
-            'slug' => Str::slug($this->name),
+            'slug' => $this->generateUniqueSlug(
+                Author::class,
+                $this->name,
+                $this->author_id ? (int) $this->author_id : null,
+                'author',
+                'name'
+            ),
             'bio' => $this->bio,
             'status' => $this->status,
         ];
@@ -87,12 +106,25 @@ class Authors extends Component
 
         session()->flash('message', $this->author_id ? 'Author updated.' : 'Author created.');
         $this->resetInput();
+        $this->resetValidation();
         $this->isOpen = false;
     }
 
     public function delete($id)
     {
-        Author::find($id)?->delete();
+        $author = Author::find($id);
+        if (! $author) {
+            return;
+        }
+
+        $author->delete();
+
+        if ((int) $this->author_id === (int) $id) {
+            $this->resetInput();
+            $this->resetValidation();
+            $this->isOpen = false;
+        }
+
         session()->flash('message', 'Author deleted.');
     }
 

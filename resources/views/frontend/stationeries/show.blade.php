@@ -3,7 +3,7 @@
 @section('title', $item->title . ' - ' . config('app.name'))
 
 @section('content')
-<x-breadcrumbs :items="[['label' => 'Stationeries', 'url' => route('stationeries.index')], $item->brand ? ['label' => $item->brand->name, 'url' => route('stationeries.brand', $item->brand->slug)] : null, ['label' => $item->title]]" />
+<x-breadcrumbs :items="array_filter([['label' => 'Stationeries', 'url' => route('stationeries.index')], $item->brand ? ['label' => $item->brand->name, 'url' => route('stationeries.brand', $item->brand->slug)] : null, ['label' => $item->title]])" />
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="grid grid-cols-1 md:grid-cols-2 gap-16">
         {{-- Image --}}

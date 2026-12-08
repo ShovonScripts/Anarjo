@@ -24,7 +24,7 @@
             </thead>
             <tbody class="divide-y divide-neutral-200">
                 @forelse($authors as $author)
-                    <tr class="hover:bg-neutral-50 transition-colors">
+                    <tr wire:key="author-{{ $author->id }}" class="hover:bg-neutral-50 transition-colors">
                         <td class="px-4 py-3 text-sm font-medium">{{ $author->name }}</td>
                         <td class="px-4 py-3 text-sm">
                             <span class="text-xs font-semibold uppercase tracking-wider {{ $author->status === 'active' ? 'text-brand-600' : 'text-neutral-400' }}">
@@ -62,7 +62,9 @@
                     <label class="block text-xs font-semibold uppercase tracking-widest mb-2">Photo</label>
                     @if($photo)
                         <div class="mb-2">
-                            <img src="{{ $photo->temporaryUrl() }}" class="h-24 w-24 object-cover border border-neutral-200 rounded-full">
+                            @if($photo->isPreviewable())
+                                <img src="{{ $photo->temporaryUrl() }}" class="h-24 w-24 object-cover border border-neutral-200 rounded-full">
+                            @endif
                             <button type="button" wire:click="$set('photo', null)" class="text-xs text-brand-600 mt-1 block">Remove</button>
                         </div>
                     @elseif($existing_photo)
@@ -72,7 +74,8 @@
                         </div>
                     @endif
                     <input type="file" wire:model="photo" accept="image/*" class="block w-full text-sm text-neutral-500 file:mr-4 file:py-2 file:px-4 file:border file:border-neutral-300 file:text-sm file:font-semibold file:bg-white file:text-black hover:file:bg-neutral-50">
-                    @error('photo') <span class="text-xs text-brand-600 mt-1">{{ $message }}</span> @enderror
+                    <div wire:loading wire:target="photo" class="text-xs text-neutral-500 mt-1">Uploading photo...</div>
+                    @error('photo') <span class="text-xs text-brand-600 mt-1 block">{{ $message }}</span> @enderror
                 </div>
 
                 <div>
@@ -81,10 +84,11 @@
                         <option value="active">Active</option>
                         <option value="inactive">Inactive</option>
                     </select>
+                    @error('status') <span class="text-xs text-brand-600 mt-1 block">{{ $message }}</span> @enderror
                 </div>
                 <div class="flex justify-end gap-3 pt-4 border-t border-neutral-200">
                     <button type="button" wire:click="$set('isOpen', false)" class="btn-outline btn-sm">Cancel</button>
-                    <button type="submit" class="btn-primary btn-sm">{{ $author_id ? 'Update' : 'Save' }}</button>
+                    <button type="submit" wire:loading.attr="disabled" wire:target="store,photo" class="btn-primary btn-sm">{{ $author_id ? 'Update' : 'Save' }}</button>
                 </div>
             </form>
         </div>

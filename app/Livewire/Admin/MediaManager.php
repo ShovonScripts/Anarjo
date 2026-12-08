@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\UploadsMedia;
 use App\Models\Media;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
@@ -10,7 +11,7 @@ use Livewire\WithPagination;
 
 class MediaManager extends Component
 {
-    use WithFileUploads, WithPagination;
+    use UploadsMedia, WithFileUploads, WithPagination;
 
     public $upload = [];
 
@@ -30,6 +31,16 @@ class MediaManager extends Component
         'upload.*.mimes' => 'Only images, PDFs, docs, spreadsheets & zip files are allowed.',
         'upload.*.max' => 'Each file must be under 10MB.',
     ];
+
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingTypeFilter(): void
+    {
+        $this->resetPage();
+    }
 
     public function render()
     {
@@ -59,25 +70,24 @@ class MediaManager extends Component
         $this->validate();
 
         foreach ($this->upload as $file) {
-            $path = $file->store('media', 'public');
-
-            Media::create([
-                'name' => $file->getClientOriginalName(),
-                'path' => $path,
-                'type' => $file->getMimeType(),
-                'size' => $file->getSize(),
-                'disk' => 'public',
-            ]);
+            $this->storeMedia($file, 'media');
         }
 
         $this->upload = [];
+        $this->resetValidation();
         session()->flash('message', 'Files uploaded successfully.');
     }
 
     public function delete($id)
     {
-        $media = Media::findOrFail($id);
-        Storage::disk($media->disk)->delete($media->path);
+        $media = Media::find($id);
+        if (! $media) {
+            return;
+        }
+
+        if ($media->path) {
+            Storage::disk($media->disk ?: 'public')->delete($media->path);
+        }
         $media->delete();
         session()->flash('message', 'File deleted.');
     }

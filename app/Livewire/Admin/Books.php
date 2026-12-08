@@ -2,20 +2,21 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\GeneratesUniqueSlug;
 use App\Livewire\Concerns\UploadsMedia;
 use App\Models\Author;
 use App\Models\Book;
 use App\Models\BookFairEdition;
 use App\Models\Category;
 use App\Models\User;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
 class Books extends Component
 {
-    use UploadsMedia, WithFileUploads, WithPagination;
+    use GeneratesUniqueSlug, UploadsMedia, WithFileUploads, WithPagination;
 
     public $book_id;
 
@@ -88,7 +89,7 @@ class Books extends Component
             'selectedFairEditions' => 'nullable|array',
             'selectedFairEditions.*' => 'exists:book_fair_editions,id',
             'description' => 'nullable|string',
-            'excerpt' => 'nullable|string|max:500',
+            'excerpt' => 'nullable|string|max:255',
             'price' => 'required|numeric|min:0',
             'sale_price' => 'nullable|numeric|min:0|lt:price',
             'stock' => 'required|integer|min:0',
@@ -187,8 +188,10 @@ class Books extends Component
             'isOpen', 'search', 'selectedCategories', 'selectedFairEditions',
         ]);
 
-        // Ensure MySQL non-nullable string/boolean columns always receive valid typed values.
+        // Ensure MySQL non-nullable string/boolean/numeric columns always receive valid typed values.
         $data['language'] = filled($data['language'] ?? null) ? $data['language'] : 'Bengali';
+        $data['price'] = (float) $data['price'];
+        $data['stock'] = (int) $data['stock'];
         $data['featured'] = (bool) ($data['featured'] ?? false);
         $data['bestseller'] = (bool) ($data['bestseller'] ?? false);
         $data['new_arrival'] = (bool) ($data['new_arrival'] ?? false);
@@ -196,18 +199,22 @@ class Books extends Component
 
         if ($this->new_cover_image) {
             $data['cover_image'] = $this->storeMedia($this->new_cover_image, 'books');
+        } elseif ($this->book_id && ! $this->cover_image) {
+            $data['cover_image'] = null;
         }
 
         if ($this->new_preview_pdf) {
             $data['preview_pdf'] = $this->storeMedia($this->new_preview_pdf, 'books/pdfs');
+        } elseif ($this->book_id && ! $this->preview_pdf) {
+            $data['preview_pdf'] = null;
         }
 
-        $baseSlug = Str::slug($this->title) ?: 'book-'.Str::random(6);
-        $slug = $baseSlug;
-        while (Book::where('slug', $slug)->when($this->book_id, fn ($q) => $q->where('id', '!=', $this->book_id))->exists()) {
-            $slug = $baseSlug.'-'.Str::random(4);
-        }
-        $data['slug'] = $slug;
+        $data['slug'] = $this->generateUniqueSlug(
+            Book::class,
+            $this->title,
+            $this->book_id ? (int) $this->book_id : null,
+            'book'
+        );
 
         $book = Book::updateOrCreate(['id' => $this->book_id], $data);
 
@@ -220,6 +227,18 @@ class Books extends Component
         $this->isOpen = false;
     }
 
+    public function removeCoverImage(): void
+    {
+        $this->new_cover_image = null;
+        $this->cover_image = null;
+    }
+
+    public function removePreviewPdf(): void
+    {
+        $this->new_preview_pdf = null;
+        $this->preview_pdf = null;
+    }
+
     public function delete($id)
     {
         $book = Book::find($id);
@@ -227,9 +246,17 @@ class Books extends Component
             return;
         }
 
-        $book->comments()->delete();
-        $book->likes()->delete();
-        $book->delete();
+        DB::transaction(function () use ($book) {
+            $book->comments()->delete();
+            $book->likes()->delete();
+            $book->delete();
+        });
+
+        if ((int) $this->book_id === (int) $id) {
+            $this->resetInputFields();
+            $this->resetValidation();
+            $this->isOpen = false;
+        }
 
         session()->flash('message', 'Book deleted.');
     }

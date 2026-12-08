@@ -5,7 +5,7 @@
         <li>
             <a href="{{ route('home') }}" class="hover:text-black transition-colors">Home</a>
         </li>
-        @foreach($items as $item)
+        @foreach(array_filter($items) as $item)
             <li class="flex items-center gap-1.5">
                 <x-icon name="chevron-right" class="w-3 h-3" />
                 @if(isset($item['url']))

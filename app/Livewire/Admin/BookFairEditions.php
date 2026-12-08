@@ -2,16 +2,16 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\GeneratesUniqueSlug;
 use App\Livewire\Concerns\UploadsMedia;
 use App\Models\BookFairEdition;
-use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
 class BookFairEditions extends Component
 {
-    use UploadsMedia, WithFileUploads, WithPagination;
+    use GeneratesUniqueSlug, UploadsMedia, WithFileUploads, WithPagination;
 
     public $edition_id;
 
@@ -41,7 +41,7 @@ class BookFairEditions extends Component
     {
         return [
             'title' => 'required|string|max:255',
-            'tagline' => 'nullable|string|max:500',
+            'tagline' => 'nullable|string|max:255',
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date|after_or_equal:start_date',
             'venue' => 'nullable|string|max:255',
@@ -49,6 +49,11 @@ class BookFairEditions extends Component
             'is_current' => 'boolean',
             'status' => 'required|in:draft,published',
         ];
+    }
+
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
     }
 
     public function render()
@@ -66,12 +71,16 @@ class BookFairEditions extends Component
 
     public function create()
     {
+        $this->resetValidation();
         $this->resetInputFields();
         $this->isOpen = true;
     }
 
     public function edit($id)
     {
+        $this->resetValidation();
+        $this->image = null;
+
         $edition = BookFairEdition::findOrFail($id);
         $this->edition_id = $edition->id;
         $this->title = $edition->title;
@@ -80,23 +89,34 @@ class BookFairEditions extends Component
         $this->end_date = $edition->end_date?->format('Y-m-d');
         $this->venue = $edition->venue;
         $this->existing_image = $edition->image;
-        $this->is_current = $edition->is_current;
+        $this->is_current = (bool) $edition->is_current;
         $this->status = $edition->status;
         $this->isOpen = true;
     }
 
     public function store()
     {
+        foreach (['tagline', 'start_date', 'end_date', 'venue'] as $field) {
+            if ($this->$field === '') {
+                $this->$field = null;
+            }
+        }
+
         $this->validate();
 
         $data = [
             'title' => $this->title,
-            'slug' => Str::slug($this->title),
+            'slug' => $this->generateUniqueSlug(
+                BookFairEdition::class,
+                $this->title,
+                $this->edition_id ? (int) $this->edition_id : null,
+                'edition'
+            ),
             'tagline' => $this->tagline,
             'start_date' => $this->start_date,
             'end_date' => $this->end_date,
             'venue' => $this->venue,
-            'is_current' => $this->is_current,
+            'is_current' => (bool) ($this->is_current ?? false),
             'status' => $this->status,
         ];
 
@@ -106,23 +126,29 @@ class BookFairEditions extends Component
             $data['image'] = null;
         }
 
-        $slug = Str::slug($this->title);
-        $existing = BookFairEdition::where('slug', $slug)->where('id', '!=', $this->edition_id)->exists();
-        if ($existing) {
-            $slug .= '-'.Str::random(4);
-        }
-        $data['slug'] = $slug;
-
         BookFairEdition::updateOrCreate(['id' => $this->edition_id], $data);
 
         session()->flash('message', $this->edition_id ? 'Book Fair Edition updated.' : 'Book Fair Edition created.');
         $this->resetInputFields();
+        $this->resetValidation();
         $this->isOpen = false;
     }
 
     public function delete($id)
     {
-        BookFairEdition::find($id)?->delete();
+        $edition = BookFairEdition::find($id);
+        if (! $edition) {
+            return;
+        }
+
+        $edition->delete();
+
+        if ((int) $this->edition_id === (int) $id) {
+            $this->resetInputFields();
+            $this->resetValidation();
+            $this->isOpen = false;
+        }
+
         session()->flash('message', 'Book Fair Edition deleted.');
     }
 

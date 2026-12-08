@@ -72,12 +72,16 @@
                                                             let formData = new FormData();
                                                             formData.append('image', file);
                                                             formData.append('_token', '{{ csrf_token() }}');
-                                                            let range = quill.getSelection(true);
+                                                            let range = quill.getSelection(true) || { index: quill.getLength() };
                                                             quill.enable(false);
                                                             fetch('{{ route('admin.upload.image') }}', {
                                                                 method: 'POST',
+                                                                headers: { 'Accept': 'application/json' },
                                                                 body: formData
-                                                            }).then(function (res) { return res.json(); })
+                                                            }).then(function (res) {
+                                                                if (!res.ok) throw new Error('Upload failed');
+                                                                return res.json();
+                                                            })
                                                             .then(function (result) {
                                                                 if (result.location) {
                                                                     quill.insertEmbed(range.index, 'image', result.location);
@@ -125,6 +129,7 @@
                             <option value="draft">Draft</option>
                             <option value="published">Published</option>
                         </select>
+                        @error('status') <span class="text-xs text-brand-600 mt-1 block">{{ $message }}</span> @enderror
                     </div>
 
                     <div>
@@ -139,7 +144,9 @@
                         <label class="block text-xs font-semibold uppercase tracking-widest mb-2">Featured Image</label>
                         @if($image)
                             <div class="mb-2">
-                                <img src="{{ $image->temporaryUrl() }}" class="h-32 w-full object-cover border border-neutral-200">
+                                @if($image->isPreviewable())
+                                    <img src="{{ $image->temporaryUrl() }}" class="h-32 w-full object-cover border border-neutral-200">
+                                @endif
                                 <button type="button" wire:click="removeImage" class="text-xs text-brand-600 mt-1">Remove</button>
                             </div>
                         @elseif($existing_image)
@@ -149,13 +156,14 @@
                             </div>
                         @endif
                         <input type="file" wire:model="image" accept="image/*" class="block w-full text-sm text-neutral-500 file:mr-4 file:py-2 file:px-4 file:border file:border-neutral-300 file:text-sm file:font-semibold file:bg-white file:text-black hover:file:bg-neutral-50">
-                        @error('image') <span class="text-xs text-brand-600 mt-1">{{ $message }}</span> @enderror
+                        <div wire:loading wire:target="image" class="text-xs text-neutral-500 mt-1">Uploading image...</div>
+                        @error('image') <span class="text-xs text-brand-600 mt-1 block">{{ $message }}</span> @enderror
                     </div>
                 </div>
             </div>
 
             <div class="flex items-center gap-4 pt-6 mt-6 border-t border-neutral-200">
-                <button type="submit" class="btn-primary" wire:loading.attr="disabled">
+                <button type="submit" class="btn-primary" wire:loading.attr="disabled" wire:target="save,image">
                     <span wire:loading.remove wire:target="save">{{ $event_id ? 'Update Event' : 'Publish Event' }}</span>
                     <span wire:loading wire:target="save">Saving...</span>
                 </button>
@@ -170,7 +178,7 @@
             if (typeof Quill !== 'undefined') {
                 document.querySelectorAll('.ql-container').forEach(function (el) {
                     let q = Quill.find(el);
-                    if (q) q.destroy();
+                    if (q && typeof q.destroy === 'function') q.destroy();
                 });
             }
         });

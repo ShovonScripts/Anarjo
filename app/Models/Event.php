@@ -23,7 +23,7 @@ class Event extends Model
     {
         static::creating(function (Event $event) {
             if (! $event->slug) {
-                $event->slug = Str::slug($event->title);
+                $event->slug = Str::slug($event->title) ?: 'event-'.Str::lower(Str::random(6));
             }
         });
     }

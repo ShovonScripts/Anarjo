@@ -39,7 +39,7 @@
             </thead>
             <tbody class="divide-y divide-neutral-200">
                 @forelse($blogs as $blog)
-                    <tr class="hover:bg-neutral-50 transition-colors">
+                    <tr wire:key="blog-{{ $blog->id }}" class="hover:bg-neutral-50 transition-colors">
                         <td class="px-4 py-3 text-sm font-medium">{{ $blog->title }}</td>
                         <td class="px-4 py-3 text-sm text-neutral-600">{{ $blog->category?->name ?? '-' }}</td>
                         <td class="px-4 py-3 text-sm text-neutral-600">{{ $blog->author ?? '-' }}</td>

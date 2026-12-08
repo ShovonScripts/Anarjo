@@ -1,7 +1,7 @@
 @extends('layouts.frontend')
 
 @section('title', $event->title . ' - Events - ' . config('app.name'))
-@section('meta_description', Str::limit($event->description, 160))
+@section('meta_description', Str::limit(strip_tags($event->description ?? ''), 160))
 
 @section('content')
 <x-breadcrumbs :items="[['label' => 'Events', 'url' => route('events.index')], ['label' => $event->title]]" />

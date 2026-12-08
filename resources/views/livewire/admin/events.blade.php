@@ -34,7 +34,7 @@
             </thead>
             <tbody class="divide-y divide-neutral-200">
                 @forelse($events as $event)
-                    <tr class="hover:bg-neutral-50 transition-colors">
+                    <tr wire:key="event-{{ $event->id }}" class="hover:bg-neutral-50 transition-colors">
                         <td class="px-4 py-3 text-sm font-medium">{{ $event->title }}</td>
                         <td class="px-4 py-3 text-sm text-neutral-600">{{ $event->date?->format('M d, Y') ?? '—' }}</td>
                         <td class="px-4 py-3 text-sm text-neutral-600">{{ $event->venue ?? '—' }}</td>

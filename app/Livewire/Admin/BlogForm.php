@@ -2,18 +2,18 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\GeneratesUniqueSlug;
 use App\Livewire\Concerns\UploadsMedia;
 use App\Models\Blog;
 use App\Models\BlogCategory;
 use App\Models\BlogTag;
-use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Mews\Purifier\Facades\Purifier;
 
 class BlogForm extends Component
 {
-    use UploadsMedia, WithFileUploads;
+    use GeneratesUniqueSlug, UploadsMedia, WithFileUploads;
 
     public $blog_id;
 
@@ -72,20 +72,33 @@ class BlogForm extends Component
 
     public function save()
     {
+        foreach (['blog_category_id', 'author', 'meta_title', 'meta_description'] as $field) {
+            if ($this->$field === '') {
+                $this->$field = null;
+            }
+        }
+
         $this->validate();
+
+        $existingBlog = $this->blog_id ? Blog::find($this->blog_id) : null;
 
         $data = [
             'title' => $this->title,
-            'slug' => Str::slug($this->title),
-            'content' => Purifier::clean($this->content),
+            'slug' => $this->generateUniqueSlug(
+                Blog::class,
+                $this->title,
+                $this->blog_id ? (int) $this->blog_id : null,
+                'post'
+            ),
+            'content' => filled($this->content) ? Purifier::clean($this->content) : null,
             'blog_category_id' => $this->blog_category_id ?: null,
-            'author' => $this->author ?? auth()->user()->name,
+            'author' => filled($this->author) ? $this->author : auth()->user()?->name,
             'status' => $this->status,
             'meta_title' => $this->meta_title,
             'meta_description' => $this->meta_description,
-            'published_at' => $this->status === 'published' && ! $this->blog_id
-                ? now()
-                : ($this->status === 'published' ? Blog::find($this->blog_id)?->published_at ?? now() : null),
+            'published_at' => $this->status === 'published'
+                ? ($existingBlog?->published_at ?? now())
+                : null,
         ];
 
         if ($this->featured_image) {
@@ -96,11 +109,7 @@ class BlogForm extends Component
 
         $blog = Blog::updateOrCreate(['id' => $this->blog_id], $data);
 
-        if ($this->tags) {
-            $blog->tags()->sync($this->tags);
-        } else {
-            $blog->tags()->detach();
-        }
+        $blog->tags()->sync($this->tags ?: []);
 
         session()->flash('message', $this->blog_id ? 'Blog updated.' : 'Blog created.');
 

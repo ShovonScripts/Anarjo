@@ -28,7 +28,7 @@
             </thead>
             <tbody class="divide-y divide-neutral-200">
                 @forelse($categories as $cat)
-                    <tr class="hover:bg-neutral-50 transition-colors">
+                    <tr wire:key="blog-cat-{{ $cat->id }}" class="hover:bg-neutral-50 transition-colors">
                         <td class="px-4 py-3 text-sm font-medium">{{ $cat->name }}</td>
                         <td class="px-4 py-3 text-sm text-neutral-600">{{ $cat->slug }}</td>
                         <td class="px-4 py-3 text-sm text-center">{{ $cat->blogs_count }}</td>
@@ -58,10 +58,11 @@
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-widest mb-2">Description</label>
                     <textarea wire:model="description" rows="3" class="input-field"></textarea>
+                    @error('description') <span class="text-xs text-brand-600 mt-1 block">{{ $message }}</span> @enderror
                 </div>
                 <div class="flex justify-end gap-3 pt-4 border-t border-neutral-200">
                     <button type="button" wire:click="$set('isOpen', false)" class="btn-outline btn-sm">Cancel</button>
-                    <button type="submit" class="btn-primary btn-sm">{{ $category_id ? 'Update' : 'Create' }}</button>
+                    <button type="submit" wire:loading.attr="disabled" wire:target="store" class="btn-primary btn-sm">{{ $category_id ? 'Update' : 'Create' }}</button>
                 </div>
             </form>
         </div>

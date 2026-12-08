@@ -14,6 +14,16 @@ class Events extends Component
 
     public $statusFilter = '';
 
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingStatusFilter(): void
+    {
+        $this->resetPage();
+    }
+
     public function render()
     {
         $query = Event::query();
@@ -46,7 +56,12 @@ class Events extends Component
 
     public function delete($id)
     {
-        Event::find($id)?->delete();
+        $event = Event::find($id);
+        if (! $event) {
+            return;
+        }
+
+        $event->delete();
         session()->flash('message', 'Event deleted.');
     }
 }

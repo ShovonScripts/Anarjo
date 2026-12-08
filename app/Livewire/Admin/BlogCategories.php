@@ -2,14 +2,14 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\GeneratesUniqueSlug;
 use App\Models\BlogCategory;
-use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class BlogCategories extends Component
 {
-    use WithPagination;
+    use GeneratesUniqueSlug, WithPagination;
 
     public $category_id;
 
@@ -29,6 +29,11 @@ class BlogCategories extends Component
         ];
     }
 
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
+
     public function render()
     {
         $query = BlogCategory::withCount('blogs');
@@ -45,12 +50,15 @@ class BlogCategories extends Component
 
     public function create()
     {
+        $this->resetValidation();
         $this->resetInput();
         $this->isOpen = true;
     }
 
     public function edit($id)
     {
+        $this->resetValidation();
+
         $cat = BlogCategory::findOrFail($id);
         $this->category_id = $cat->id;
         $this->name = $cat->name;
@@ -60,31 +68,52 @@ class BlogCategories extends Component
 
     public function store()
     {
+        if ($this->description === '') {
+            $this->description = null;
+        }
+
         $this->validate();
 
         BlogCategory::updateOrCreate(
             ['id' => $this->category_id],
             [
                 'name' => $this->name,
-                'slug' => Str::slug($this->name),
+                'slug' => $this->generateUniqueSlug(
+                    BlogCategory::class,
+                    $this->name,
+                    $this->category_id ? (int) $this->category_id : null,
+                    'blog-category',
+                    'name'
+                ),
                 'description' => $this->description,
             ]
         );
 
         session()->flash('message', $this->category_id ? 'Category updated.' : 'Category created.');
         $this->resetInput();
+        $this->resetValidation();
         $this->isOpen = false;
     }
 
     public function delete($id)
     {
         $cat = BlogCategory::withCount('blogs')->find($id);
-        if ($cat && $cat->blogs_count > 0) {
+        if (! $cat) {
+            return;
+        }
+        if ($cat->blogs_count > 0) {
             session()->flash('error', 'Cannot delete category with existing posts.');
 
             return;
         }
-        $cat?->delete();
+        $cat->delete();
+
+        if ((int) $this->category_id === (int) $id) {
+            $this->resetInput();
+            $this->resetValidation();
+            $this->isOpen = false;
+        }
+
         session()->flash('message', 'Category deleted.');
     }
 

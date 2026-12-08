@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Models\Blog;
 use App\Models\BlogCategory;
 use App\Models\BlogTag;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -17,6 +18,21 @@ class Blogs extends Component
     public $statusFilter = '';
 
     public $categoryFilter = '';
+
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingStatusFilter(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingCategoryFilter(): void
+    {
+        $this->resetPage();
+    }
 
     public function render()
     {
@@ -47,7 +63,17 @@ class Blogs extends Component
 
     public function delete($id)
     {
-        Blog::find($id)?->delete();
+        $blog = Blog::find($id);
+        if (! $blog) {
+            return;
+        }
+
+        DB::transaction(function () use ($blog) {
+            $blog->comments()->delete();
+            $blog->likes()->delete();
+            $blog->delete();
+        });
+
         session()->flash('message', 'Blog deleted.');
     }
 }

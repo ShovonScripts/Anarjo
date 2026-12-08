@@ -28,7 +28,7 @@
             </thead>
             <tbody class="divide-y divide-neutral-200">
                 @forelse($tags as $tag)
-                    <tr class="hover:bg-neutral-50 transition-colors">
+                    <tr wire:key="blog-tag-{{ $tag->id }}" class="hover:bg-neutral-50 transition-colors">
                         <td class="px-4 py-3 text-sm font-medium">{{ $tag->name }}</td>
                         <td class="px-4 py-3 text-sm text-neutral-600">{{ $tag->slug }}</td>
                         <td class="px-4 py-3 text-sm text-center">{{ $tag->blogs_count }}</td>
@@ -57,7 +57,7 @@
                 </div>
                 <div class="flex justify-end gap-3 pt-4 border-t border-neutral-200">
                     <button type="button" wire:click="$set('isOpen', false)" class="btn-outline btn-sm">Cancel</button>
-                    <button type="submit" class="btn-primary btn-sm">{{ $tag_id ? 'Update' : 'Create' }}</button>
+                    <button type="submit" wire:loading.attr="disabled" wire:target="store" class="btn-primary btn-sm">{{ $tag_id ? 'Update' : 'Create' }}</button>
                 </div>
             </form>
         </div>

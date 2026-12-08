@@ -2,16 +2,16 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\GeneratesUniqueSlug;
 use App\Livewire\Concerns\UploadsMedia;
 use App\Models\Event;
-use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Mews\Purifier\Facades\Purifier;
 
 class EventForm extends Component
 {
-    use UploadsMedia, WithFileUploads;
+    use GeneratesUniqueSlug, UploadsMedia, WithFileUploads;
 
     public $event_id;
 
@@ -54,22 +54,33 @@ class EventForm extends Component
             $this->description = $event->description;
             $this->existing_image = $event->image;
             $this->status = $event->status;
-            $this->is_major = $event->is_major;
+            $this->is_major = (bool) $event->is_major;
         }
     }
 
     public function save()
     {
+        foreach (['date', 'venue'] as $field) {
+            if ($this->$field === '') {
+                $this->$field = null;
+            }
+        }
+
         $this->validate();
 
         $data = [
             'title' => $this->title,
-            'slug' => Str::slug($this->title),
+            'slug' => $this->generateUniqueSlug(
+                Event::class,
+                $this->title,
+                $this->event_id ? (int) $this->event_id : null,
+                'event'
+            ),
             'date' => $this->date,
             'venue' => $this->venue,
-            'description' => Purifier::clean($this->description),
+            'description' => filled($this->description) ? Purifier::clean($this->description) : null,
             'status' => $this->status,
-            'is_major' => $this->is_major,
+            'is_major' => (bool) ($this->is_major ?? false),
         ];
 
         if ($this->image) {

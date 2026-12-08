@@ -119,7 +119,7 @@
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-neutral-500">
                     <span>&copy; {{ date('Y') }} {{ setting('site_name', config('app.name', 'Anarjo')) }}. All rights reserved.</span>
                     <div class="flex items-center gap-3 text-xs">
-                        <span>{{ setting('site_tagline', 'Knowledge for all.') }}</span>
+                        <span class="text-neutral-300 font-medium">শূদ্রের বীণায় বাজুক রুদ্রের সুর</span>
                         <span class="text-neutral-700">|</span>
                         <span>Crafted by <a href="https://facebook.com/shovon.5271" target="_blank" rel="noopener noreferrer" class="text-neutral-400 hover:text-brand-500 font-medium transition-colors">Shovon</a></span>
                     </div>

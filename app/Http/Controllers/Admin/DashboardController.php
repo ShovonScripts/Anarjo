@@ -9,8 +9,13 @@ use App\Models\Author;
 use App\Models\Blog;
 use App\Models\Book;
 use App\Models\Category;
+use App\Models\Comment;
+use App\Models\ContactMessage;
+use App\Models\Manuscript;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Review;
+use App\Models\Stationery;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -19,25 +24,97 @@ class DashboardController extends Controller
 {
     public function index(): View
     {
+        $monthStart = now()->startOfMonth();
+        $todayStart = now()->startOfDay();
+
+        $orderAgg = Order::selectRaw(
+            'COUNT(*) as total_orders,
+            COALESCE(SUM(CASE WHEN payment_status = ? THEN total ELSE 0 END), 0) as revenue,
+            COALESCE(SUM(CASE WHEN payment_status = ? AND created_at >= ? THEN total ELSE 0 END), 0) as month_revenue,
+            COALESCE(SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END), 0) as today_orders,
+            COALESCE(SUM(CASE WHEN delivery_status = ? THEN 1 ELSE 0 END), 0) as pending_orders,
+            COALESCE(SUM(CASE WHEN delivery_status = ? THEN 1 ELSE 0 END), 0) as processing_orders,
+            COALESCE(SUM(CASE WHEN delivery_status = ? THEN 1 ELSE 0 END), 0) as delivered_orders,
+            COALESCE(SUM(CASE WHEN delivery_status = ? THEN 1 ELSE 0 END), 0) as cancelled_orders',
+            [
+                PaymentStatus::Completed->value,
+                PaymentStatus::Completed->value,
+                $monthStart,
+                $todayStart,
+                DeliveryStatus::Pending->value,
+                DeliveryStatus::Processing->value,
+                DeliveryStatus::Delivered->value,
+                DeliveryStatus::Cancelled->value,
+            ]
+        )->first();
+
+        $bookAgg = Book::selectRaw(
+            'COUNT(*) as total_books,
+            COALESCE(SUM(CASE WHEN status = ? THEN 1 ELSE 0 END), 0) as published_books,
+            COALESCE(SUM(CASE WHEN status = ? AND stock <= 5 THEN 1 ELSE 0 END), 0) as low_stock_books',
+            ['published', 'published']
+        )->first();
+
+        $reviewAgg = Review::selectRaw(
+            'COUNT(*) as total_reviews,
+            COALESCE(SUM(CASE WHEN status = ? THEN 1 ELSE 0 END), 0) as pending_reviews',
+            ['pending']
+        )->first();
+
+        $blogAgg = Blog::selectRaw(
+            'COUNT(*) as total_blogs,
+            COALESCE(SUM(CASE WHEN status = ? THEN 1 ELSE 0 END), 0) as published_blogs',
+            ['published']
+        )->first();
+
         $stats = [
-            'total_books' => Book::count(),
-            'total_orders' => Order::count(),
+            'total_books' => (int) ($bookAgg?->total_books ?? 0),
+            'published_books' => (int) ($bookAgg?->published_books ?? 0),
+            'low_stock_books' => (int) ($bookAgg?->low_stock_books ?? 0),
+            'total_orders' => (int) ($orderAgg?->total_orders ?? 0),
+            'today_orders' => (int) ($orderAgg?->today_orders ?? 0),
             'total_authors' => Author::count(),
             'total_users' => User::count(),
-            'total_reviews' => Review::count(),
-            'pending_reviews' => Review::where('status', 'pending')->count(),
-            'total_blogs' => Blog::count(),
+            'total_reviews' => (int) ($reviewAgg?->total_reviews ?? 0),
+            'pending_reviews' => (int) ($reviewAgg?->pending_reviews ?? 0),
+            'pending_comments' => Comment::where('status', 'pending')->count(),
+            'pending_manuscripts' => Manuscript::where('status', 'pending')->count(),
+            'unread_messages' => ContactMessage::whereNull('read_at')->count(),
+            'total_blogs' => (int) ($blogAgg?->total_blogs ?? 0),
+            'published_blogs' => (int) ($blogAgg?->published_blogs ?? 0),
             'total_categories' => Category::count(),
-            'revenue' => Order::where('payment_status', PaymentStatus::Completed->value)->sum('total'),
-            'pending_orders' => Order::where('delivery_status', DeliveryStatus::Pending->value)->count(),
-            'processing_orders' => Order::where('delivery_status', DeliveryStatus::Processing->value)->count(),
-            'delivered_orders' => Order::where('delivery_status', DeliveryStatus::Delivered->value)->count(),
-            'cancelled_orders' => Order::where('delivery_status', DeliveryStatus::Cancelled->value)->count(),
-
+            'total_stationeries' => stationeryEnabled() ? Stationery::count() : 0,
+            'revenue' => (float) ($orderAgg?->revenue ?? 0),
+            'month_revenue' => (float) ($orderAgg?->month_revenue ?? 0),
+            'pending_orders' => (int) ($orderAgg?->pending_orders ?? 0),
+            'processing_orders' => (int) ($orderAgg?->processing_orders ?? 0),
+            'delivered_orders' => (int) ($orderAgg?->delivered_orders ?? 0),
+            'cancelled_orders' => (int) ($orderAgg?->cancelled_orders ?? 0),
         ];
 
-        $recentOrders = Order::withCount('items')
+        $recentOrders = Order::with('user')
+            ->withCount('items')
             ->latest()
+            ->take(5)
+            ->get();
+
+        $lowStockBooks = Book::where('status', 'published')
+            ->where('stock', '<=', 5)
+            ->orderBy('stock')
+            ->take(5)
+            ->get(['id', 'title', 'stock']);
+
+        $topSellingBooks = OrderItem::query()
+            ->where('item_type', 'book')
+            ->join('books', 'order_items.book_id', '=', 'books.id')
+            ->select(
+                'books.id',
+                'books.title',
+                DB::raw('SUM(order_items.qty) as total_sold'),
+                DB::raw('COALESCE(SUM(order_items.subtotal), 0) as total_revenue')
+            )
+            ->groupBy('books.id', 'books.title')
+            ->orderByDesc('total_sold')
             ->take(5)
             ->get();
 
@@ -85,8 +162,8 @@ class DashboardController extends Controller
             ->get();
 
         return view('admin.dashboard', compact(
-            'stats', 'recentOrders', 'monthLabels', 'revenueData',
-            'ordersData', 'orderStatuses', 'topCategories'
+            'stats', 'recentOrders', 'lowStockBooks', 'topSellingBooks',
+            'monthLabels', 'revenueData', 'ordersData', 'orderStatuses', 'topCategories'
         ));
     }
 }

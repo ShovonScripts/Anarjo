@@ -18,12 +18,29 @@
     @stack('head')
 </head>
 <body class="font-sans antialiased">
-    <div class="min-h-screen bg-neutral-50 flex">
+    <div x-data="{ sidebarOpen: false }" @keydown.escape.window="sidebarOpen = false" class="min-h-screen bg-neutral-50 flex">
+        {{-- Mobile Backdrop --}}
+        <div
+            x-show="sidebarOpen"
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            @click="sidebarOpen = false"
+            x-cloak
+            class="fixed inset-0 bg-black/50 z-30 lg:hidden"
+        ></div>
+
         {{-- Sidebar --}}
-        <aside class="w-64 bg-[#0a0a0a] border-r border-white/[0.06] fixed h-full overflow-y-auto z-30 flex flex-col">
+        <aside
+            :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+            class="w-64 bg-[#0a0a0a] border-r border-white/[0.06] fixed inset-y-0 left-0 h-full overflow-y-auto z-40 flex flex-col -translate-x-full lg:translate-x-0 transition-transform duration-200"
+        >
             {{-- Logo --}}
-            <div class="flex-shrink-0 border-b border-white/[0.06]">
-                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-5 h-16">
+            <div class="flex-shrink-0 border-b border-white/[0.06] flex items-center justify-between pr-3">
+                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-5 h-16 min-w-0 flex-1">
                     @php $adminLogo = setting('header_logo') ?: setting('footer_logo'); @endphp
                     @if ($adminLogo)
                         <img src="{{ asset('storage/' . $adminLogo) }}" alt="{{ setting('site_name', config('app.name', 'Anarjo')) }}" class="h-9 w-9 rounded-lg object-contain bg-white p-0.5 flex-shrink-0">
@@ -37,6 +54,9 @@
                         <div class="text-[10px] text-neutral-500 uppercase tracking-[0.2em] font-medium mt-0.5">Admin Panel</div>
                     </div>
                 </a>
+                <button type="button" @click="sidebarOpen = false" aria-label="Close sidebar" class="lg:hidden p-1.5 text-neutral-400 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
             </div>
 
             {{-- Navigation --}}
@@ -247,19 +267,28 @@
         </aside>
 
         {{-- Main Content --}}
-        <main class="flex-1 ml-64">
+        <main class="flex-1 min-w-0 lg:ml-64">
             <header class="bg-white border-b border-neutral-200 sticky top-0 z-20">
-                <div class="flex items-center justify-between px-6 py-4">
-                    <h2 class="text-lg font-bold tracking-tight">@yield('header', 'Dashboard')</h2>
-                    <div class="flex items-center gap-4">
+                <div class="flex items-center justify-between px-4 sm:px-6 py-4 gap-4">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <button type="button" @click="sidebarOpen = true" aria-label="Open menu" class="lg:hidden p-1.5 -ml-1 text-neutral-600 hover:text-black border border-neutral-200 rounded">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                        </button>
+                        <h2 class="text-lg font-bold tracking-tight truncate">@yield('header', 'Dashboard')</h2>
+                    </div>
+                    <div class="flex items-center gap-4 shrink-0">
+                        <a href="{{ route('home') }}" target="_blank" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-neutral-500 hover:text-brand-600 transition-colors border border-neutral-200 px-3 py-1.5 rounded">
+                            <span>View Store</span>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                        </a>
                         <div class="flex items-center gap-2 text-sm text-neutral-500">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                            {{ auth()->user()->name }}
+                            <span class="hidden sm:inline">{{ auth()->user()->name }}</span>
                         </div>
                     </div>
                 </div>
             </header>
-            <div class="p-6">
+            <div class="p-4 sm:p-6">
                 @yield('content')
                 {{ $slot ?? '' }}
             </div>

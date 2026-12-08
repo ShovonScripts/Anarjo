@@ -110,6 +110,11 @@ class Books extends Component
         ];
     }
 
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
+
     public function render()
     {
         $books = Book::with('author', 'categories')
@@ -131,12 +136,17 @@ class Books extends Component
 
     public function create()
     {
+        $this->resetValidation();
         $this->resetInputFields();
         $this->isOpen = true;
     }
 
     public function edit($id)
     {
+        $this->resetValidation();
+        $this->new_cover_image = null;
+        $this->new_preview_pdf = null;
+
         $book = Book::with('categories', 'bookFairEditions')->findOrFail($id);
         $this->book_id = $book->id;
         $this->title = $book->title;
@@ -150,15 +160,15 @@ class Books extends Component
         $this->sale_price = $book->sale_price;
         $this->stock = $book->stock;
         $this->cover_image = $book->cover_image;
-        $this->language = $book->language;
+        $this->language = $book->language ?: 'Bengali';
         $this->pages = $book->pages;
         $this->edition = $book->edition;
         $this->publish_date = $book->publish_date?->format('Y-m-d');
         $this->weight = $book->weight;
-        $this->featured = $book->featured;
-        $this->bestseller = $book->bestseller;
-        $this->new_arrival = $book->new_arrival;
-        $this->pre_order = $book->pre_order;
+        $this->featured = (bool) $book->featured;
+        $this->bestseller = (bool) $book->bestseller;
+        $this->new_arrival = (bool) $book->new_arrival;
+        $this->pre_order = (bool) $book->pre_order;
         $this->publisher_id = $book->publisher_id;
         $this->preview_pdf = $book->preview_pdf;
         $this->seo_title = $book->seo_title;
@@ -169,12 +179,20 @@ class Books extends Component
 
     public function store()
     {
+        $this->normalizeNullableInputs();
         $this->validate();
 
         $data = $this->except([
             'book_id', 'cover_image', 'new_cover_image', 'preview_pdf', 'new_preview_pdf',
             'isOpen', 'search', 'selectedCategories', 'selectedFairEditions',
         ]);
+
+        // Ensure MySQL non-nullable string/boolean columns always receive valid typed values.
+        $data['language'] = filled($data['language'] ?? null) ? $data['language'] : 'Bengali';
+        $data['featured'] = (bool) ($data['featured'] ?? false);
+        $data['bestseller'] = (bool) ($data['bestseller'] ?? false);
+        $data['new_arrival'] = (bool) ($data['new_arrival'] ?? false);
+        $data['pre_order'] = (bool) ($data['pre_order'] ?? false);
 
         if ($this->new_cover_image) {
             $data['cover_image'] = $this->storeMedia($this->new_cover_image, 'books');
@@ -184,48 +202,61 @@ class Books extends Component
             $data['preview_pdf'] = $this->storeMedia($this->new_preview_pdf, 'books/pdfs');
         }
 
-        $slug = Str::slug($this->title);
-        $existing = Book::where('slug', $slug)->where('id', '!=', $this->book_id)->exists();
-        if ($existing) {
-            $slug .= '-'.Str::random(4);
+        $baseSlug = Str::slug($this->title) ?: 'book-'.Str::random(6);
+        $slug = $baseSlug;
+        while (Book::where('slug', $slug)->when($this->book_id, fn ($q) => $q->where('id', '!=', $this->book_id))->exists()) {
+            $slug = $baseSlug.'-'.Str::random(4);
         }
         $data['slug'] = $slug;
 
         $book = Book::updateOrCreate(['id' => $this->book_id], $data);
 
-        if ($this->selectedCategories) {
-            $book->categories()->sync($this->selectedCategories);
-        } else {
-            $book->categories()->sync([]);
-        }
-
-        if ($this->selectedFairEditions) {
-            $book->bookFairEditions()->sync($this->selectedFairEditions);
-        } else {
-            $book->bookFairEditions()->sync([]);
-        }
+        $book->categories()->sync($this->selectedCategories ?: []);
+        $book->bookFairEditions()->sync($this->selectedFairEditions ?: []);
 
         session()->flash('message', $this->book_id ? 'Book updated.' : 'Book created.');
         $this->resetInputFields();
+        $this->resetValidation();
         $this->isOpen = false;
     }
 
     public function delete($id)
     {
-        Book::find($id)?->delete();
+        $book = Book::find($id);
+        if (! $book) {
+            return;
+        }
+
+        $book->comments()->delete();
+        $book->likes()->delete();
+        $book->delete();
+
         session()->flash('message', 'Book deleted.');
+    }
+
+    private function normalizeNullableInputs(): void
+    {
+        foreach ([
+            'isbn', 'author_id', 'publisher_id', 'description', 'excerpt',
+            'sale_price', 'pages', 'edition', 'publish_date', 'weight',
+            'seo_title', 'seo_description',
+        ] as $field) {
+            if ($this->$field === '') {
+                $this->$field = null;
+            }
+        }
     }
 
     private function resetInputFields()
     {
         $this->book_id = null;
         $this->title = '';
-        $this->isbn = '';
+        $this->isbn = null;
         $this->author_id = null;
         $this->selectedCategories = [];
         $this->selectedFairEditions = [];
-        $this->description = '';
-        $this->excerpt = '';
+        $this->description = null;
+        $this->excerpt = null;
         $this->price = 0;
         $this->sale_price = null;
         $this->stock = 0;
@@ -233,7 +264,7 @@ class Books extends Component
         $this->new_cover_image = null;
         $this->language = 'Bengali';
         $this->pages = null;
-        $this->edition = '';
+        $this->edition = null;
         $this->publish_date = null;
         $this->weight = null;
         $this->featured = false;
@@ -243,8 +274,8 @@ class Books extends Component
         $this->publisher_id = null;
         $this->preview_pdf = null;
         $this->new_preview_pdf = null;
-        $this->seo_title = '';
-        $this->seo_description = '';
+        $this->seo_title = null;
+        $this->seo_description = null;
         $this->status = 'draft';
     }
 }
